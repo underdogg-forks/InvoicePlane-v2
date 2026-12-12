@@ -12,6 +12,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\InteractsWithFormActions;
 use Filament\Pages\Page;
 use Filament\Panel;
@@ -19,9 +20,11 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Modules\Core\Enums\Permission;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Core\Models\Numbering;
 use Modules\Core\Models\Setting;
 use Modules\Core\Models\TaxRate;
+use Modules\Core\Services\LegacyDashboardService;
 use RuntimeException;
 
 /**
@@ -37,11 +40,17 @@ use RuntimeException;
  * service the ~6 callers that intentionally write global settings
  * (cron key, default language, etc).
  *
+ * Layout: the Blade view is a port of v1's tabbed settings screen
+ * (settings/views/index.php + partial_settings_*.php). It places every field of
+ * this schema individually (by state path) in v1's tabs and panels, so the
+ * Tabs/Section nesting below only groups the fields — it is not what is rendered.
+ *
  * Closes: #247, #248, #249, #250, #251, #252, #253, #254, #255, #256,
  *         #257, #258, #259, #260, #261, #262, #263, #264, #265, #266
  */
 class CompanySettings extends Page implements HasForms
 {
+    use HasLegacyLayout;
     use InteractsWithFormActions;
     use InteractsWithForms;
 
@@ -83,6 +92,8 @@ class CompanySettings extends Page implements HasForms
         // Boolean toggles: when null and the field's default is true, set true
         // so the form doesn't render every disabled toggle as "off" by default.
         $defaults[Setting::KEY_DASHBOARD_SHOW_REVENUE_CHART] ??= '1';
+        $defaults[Dashboard::SETTING_QUOTE_OVERVIEW_PERIOD]   = LegacyDashboardService::normalizePeriod($defaults[Dashboard::SETTING_QUOTE_OVERVIEW_PERIOD]);
+        $defaults[Dashboard::SETTING_INVOICE_OVERVIEW_PERIOD] = LegacyDashboardService::normalizePeriod($defaults[Dashboard::SETTING_INVOICE_OVERVIEW_PERIOD]);
         $defaults[Setting::KEY_INVOICE_QR_CODE_ENABLED] ??= '0';
         $defaults[Setting::KEY_INVOICE_PDF_MARK_SENT] ??= '0';
         $defaults[Setting::KEY_INVOICE_PDF_WATERMARK] ??= '0';
@@ -113,6 +124,11 @@ class CompanySettings extends Page implements HasForms
 
             Setting::saveForCompany($companyId, $key, (string) $value);
         }
+
+        Notification::make()
+            ->title(trans('ip.settings_successfully_saved'))
+            ->success()
+            ->send();
 
         $this->dispatch('saved');
     }
@@ -195,6 +211,18 @@ class CompanySettings extends Page implements HasForms
                     Tab::make('Dashboard')
                         ->schema([
                             Section::make()->columns(2)->schema([
+                                // v1 general settings, "Dashboard" panel: period of the two
+                                // overview panels on the (legacy) dashboard.
+                                Select::make(Dashboard::SETTING_QUOTE_OVERVIEW_PERIOD)
+                                    ->label(trans('ip.quote_overview_period'))
+                                    ->options(fn (): array => $this->overviewPeriodOptions())
+                                    ->selectablePlaceholder(false),
+
+                                Select::make(Dashboard::SETTING_INVOICE_OVERVIEW_PERIOD)
+                                    ->label(trans('ip.invoice_overview_period'))
+                                    ->options(fn (): array => $this->overviewPeriodOptions())
+                                    ->selectablePlaceholder(false),
+
                                 Toggle::make(Setting::KEY_DASHBOARD_SHOW_REVENUE_CHART)
                                     ->label(trans('ip.dashboard_show_revenue_chart')),
                             ]),
@@ -433,6 +461,22 @@ class CompanySettings extends Page implements HasForms
     }
 
     /**
+     * v1 "this-month" … "last-year" choices of the dashboard overview periods.
+     *
+     * @return array<string, string>
+     */
+    private function overviewPeriodOptions(): array
+    {
+        $options = [];
+
+        foreach (LegacyDashboardService::PERIODS as $period) {
+            $options[$period] = trans('ip.' . str_replace('-', '_', $period));
+        }
+
+        return $options;
+    }
+
+    /**
      * The list of setting keys this page owns, used by `mount()` to
      * pre-fill the form and by `save()` to filter state before persisting.
      */
@@ -446,6 +490,8 @@ class CompanySettings extends Page implements HasForms
             Setting::KEY_FONT_FAMILY,
             Setting::KEY_FONT_SIZE,
             Setting::KEY_CURRENCY_CODE,
+            Dashboard::SETTING_QUOTE_OVERVIEW_PERIOD,
+            Dashboard::SETTING_INVOICE_OVERVIEW_PERIOD,
             Setting::KEY_DASHBOARD_SHOW_REVENUE_CHART,
             Setting::KEY_CRON_FREQUENCY,
             Setting::KEY_DATE_FORMAT,

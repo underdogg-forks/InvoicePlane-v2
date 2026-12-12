@@ -5,12 +5,20 @@ namespace Modules\Products\Filament\Company\Resources\Products\Pages;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Products\Filament\Company\Resources\Products\ProductResource;
 use Modules\Products\Services\ProductService;
 
+/**
+ * v1 products/form (edit).
+ */
 class EditProduct extends EditRecord
 {
+    use HasLegacyLayout;
+
     protected static string $resource = ProductResource::class;
+
+    protected string $view = 'products::filament.company.resources.products.pages.edit-product';
 
     public function save(bool $shouldRedirect = true, bool $shouldSendSavedNotification = true): void
     {
@@ -46,5 +54,13 @@ class EditProduct extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         return app(ProductService::class)->updateProduct($record, $data);
+    }
+
+    /**
+     * v1 returns to the index after saving.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
     }
 }

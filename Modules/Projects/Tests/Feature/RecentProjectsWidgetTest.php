@@ -17,12 +17,12 @@ class RecentProjectsWidgetTest extends AbstractCompanyPanelTestCase
 {
     #[Test]
     #[Group('smoke')]
-    public function it_links_each_row_to_the_projects_index_page(): void
+    public function it_links_each_row_to_the_project_view_page(): void
     {
         /* Arrange */
         $customer = Relation::factory()->for($this->company)->customer()->create();
 
-        Project::factory()
+        $project = Project::factory()
             ->for($this->company)
             ->create([
                 'project_number' => 'PRJ-0001',
@@ -35,7 +35,7 @@ class RecentProjectsWidgetTest extends AbstractCompanyPanelTestCase
 
         /* Assert */
         $component->assertSuccessful();
-        $component->assertSee(ProjectResource::getUrl('index'), false);
+        $component->assertSee(ProjectResource::getUrl('view', ['record' => $project]), false);
     }
 
     #[Test]

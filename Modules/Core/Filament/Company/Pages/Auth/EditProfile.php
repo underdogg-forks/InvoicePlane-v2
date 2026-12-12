@@ -17,12 +17,21 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rules\Password;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Core\Models\User;
 use Modules\Core\Services\UserService;
 
+/**
+ * The signed-in user's own account form, laid out like v1 users/form (account information)
+ * plus users/form_change_password (see the Blade view).
+ */
 class EditProfile extends BaseEditProfile
 {
+    use HasLegacyLayout;
+
     protected static ?string $slug = 'my-profile';
+
+    protected string $view = 'core::filament.company.pages.auth.edit-profile';
 
     /**
      * Filament's ->profile() mechanism registers routes outside the
@@ -115,6 +124,8 @@ class EditProfile extends BaseEditProfile
             ->rule(Password::default())
             ->showAllValidationMessages()
             ->autocomplete('new-password')
+            // Like Filament's own profile page: reveals the "verify password" field while typing.
+            ->live(debounce: 500)
             ->dehydrated(fn (?string $state): bool => filled($state))
             ->dehydrateStateUsing(fn (?string $state): string => Hash::make($state))
             ->same('password_confirmation');

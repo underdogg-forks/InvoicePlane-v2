@@ -7,6 +7,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Modules\Core\Filament\Admin\Resources\MerchantClients\Pages\CreateMerchantClient;
+use Modules\Core\Filament\Admin\Resources\MerchantClients\Pages\EditMerchantClient;
 use Modules\Core\Filament\Admin\Resources\MerchantClients\Pages\ListMerchantClients;
 use Modules\Core\Filament\Admin\Resources\MerchantClients\Schemas\MerchantClientForm;
 use Modules\Core\Filament\Admin\Resources\MerchantClients\Tables\MerchantClientsTable;
@@ -37,7 +39,9 @@ class MerchantClientResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListMerchantClients::route('/'),
+            'index'  => ListMerchantClients::route('/'),
+            'create' => CreateMerchantClient::route('/create'),
+            'edit'   => EditMerchantClient::route('/{record}/edit'),
         ];
     }
 }

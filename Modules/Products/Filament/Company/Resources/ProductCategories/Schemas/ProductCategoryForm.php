@@ -21,7 +21,7 @@ class ProductCategoryForm
                             ->columnSpan(1)
                             ->schema([
                                 TextInput::make('category_name')
-                                    ->label(trans('ip.family'))
+                                    ->label(trans('ip.family_name'))
                                     ->required()
                                     ->maxLength(255)
                                     ->autofocus(),

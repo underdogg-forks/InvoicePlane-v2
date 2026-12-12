@@ -4,12 +4,20 @@ namespace Modules\Projects\Filament\Company\Resources\Projects\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Projects\Filament\Company\Resources\Projects\ProjectResource;
 use Modules\Projects\Services\ProjectService;
 
+/**
+ * v1 projects/form (create).
+ */
 class CreateProject extends CreateRecord
 {
+    use HasLegacyLayout;
+
     protected static string $resource = ProjectResource::class;
+
+    protected string $view = 'projects::filament.company.resources.projects.pages.create-project';
 
     public function create(bool $another = false): void
     {
@@ -38,6 +46,14 @@ class CreateProject extends CreateRecord
         }
 
         $this->redirect($this->getRedirectUrl());
+    }
+
+    /**
+     * v1 returns to the index after saving.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
     }
 
     protected function handleRecordCreation(array $data): Model

@@ -9,6 +9,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Core\Enums\Permission;
 use Modules\Core\Filament\Company\Resources\BaseResource;
+use Modules\Invoices\Enums\InvoiceStatus;
 use Modules\Invoices\Filament\Company\Resources\Invoices\Pages\CreateInvoice;
 use Modules\Invoices\Filament\Company\Resources\Invoices\Pages\EditInvoice;
 use Modules\Invoices\Filament\Company\Resources\Invoices\Pages\ListInvoices;
@@ -71,6 +72,55 @@ class InvoiceResource extends BaseResource
             'create' => CreateInvoice::route('/create'),
             'edit'   => EditInvoice::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * v1 "invoice_paid": the sum of the payments entered for the invoice.
+     * Uses the `payments_sum_payment_amount` aggregate when the query loaded it (invoice list).
+     */
+    public static function legacyPaid(Invoice $invoice): float
+    {
+        if (array_key_exists('payments_sum_payment_amount', $invoice->getAttributes())) {
+            return (float) $invoice->getAttribute('payments_sum_payment_amount');
+        }
+
+        return (float) $invoice->payments()->sum('payment_amount');
+    }
+
+    /**
+     * v1 "invoice_balance": invoice total minus what was paid.
+     */
+    public static function legacyBalance(Invoice $invoice): float
+    {
+        return round((float) $invoice->invoice_total - static::legacyPaid($invoice), 2);
+    }
+
+    /**
+     * v1 "is_overdue": an open invoice whose due date has passed.
+     */
+    public static function legacyIsOverdue(Invoice $invoice): bool
+    {
+        return $invoice->invoice_status === InvoiceStatus::OVERDUE
+            || (in_array($invoice->invoice_status, [InvoiceStatus::SENT, InvoiceStatus::VIEWED, InvoiceStatus::PARTIALLY_PAID], true)
+                && $invoice->invoice_due_at !== null
+                && $invoice->invoice_due_at->isPast()
+                && ! $invoice->invoice_due_at->isToday());
+    }
+
+    /**
+     * v1 status label CSS class (".label.draft", ".label.sent", …) for an invoice status.
+     */
+    public static function legacyStatusClass(?InvoiceStatus $status): string
+    {
+        return match ($status) {
+            InvoiceStatus::DRAFT          => 'draft',
+            InvoiceStatus::SENT           => 'sent',
+            InvoiceStatus::VIEWED         => 'viewed',
+            InvoiceStatus::PARTIALLY_PAID => 'viewed',
+            InvoiceStatus::PAID           => 'paid',
+            InvoiceStatus::OVERDUE        => 'overdue',
+            default                       => 'default',
+        };
     }
 
     public static function canViewAny(): bool

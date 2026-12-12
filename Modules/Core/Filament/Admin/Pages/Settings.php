@@ -19,13 +19,26 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Support\Str;
 use Modules\Core\Enums\Permission;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Core\Models\Numbering;
 use Modules\Core\Models\TaxRate;
 
 class Settings extends Page implements HasTable, HasForms
 {
+    use HasLegacyLayout;
     use InteractsWithForms;
     use InteractsWithTable;
+
+    /**
+     * The "InvoicePlane News" notices of the Updates tab: [heading, text, v1 alert type].
+     * One source for both the form schema and the ported v1 view.
+     *
+     * @var array<int, array{0: string, 1: string, 2: string}>
+     */
+    public const NEWS = [
+        ['RELEASE NOTICE - v1.6.3', 'InvoicePlane v1.6.3 was released, update your version in order to protect your self and benefit from the last features and bugfixes. Visit: https://invoiceplane.com to download', 'success'],
+        ['InvoicePlane v1.6.2-beta-1 is out for testing', "The next version of InvoicePlane (v1.6.2) is out for it's test phase. This version brings PayPal back as a default payment provider and many other fixes and features. Try to download it and test it locally to help us out finding any bugs before it gets released. Download it at https://invoiceplane.com/downloads", 'info'],
+    ];
 
     public array $settings = [];
 
@@ -74,7 +87,8 @@ class Settings extends Page implements HasTable, HasForms
         $this->settings['update_channel'] ??= 'stable';
         $this->settings['update_check_interval'] ??= 24;
 
-        $this->form->fill($this->settings);
+        // The fields live under "settings.<key>" inside the form's own "settings" state path.
+        $this->form->fill(['settings' => $this->settings]);
     }
 
     public function submit(): void
@@ -761,15 +775,13 @@ class Settings extends Page implements HasTable, HasForms
                                 ->columns(1)
                                 ->schema([
                                     // The individual news notifications
-                                    Section::make('RELEASE NOTICE - v1.6.3')
-                                        ->description('InvoicePlane v1.6.3 was released, update your version in order to protect your self and benefit from the last features and bugfixes. Visit: https://invoiceplane.com to download')
-                                        ->icon('heroicon-o-information-circle')
-                                        ->iconColor('success'),
-
-                                    Section::make('InvoicePlane v1.6.2-beta-1 is out for testing')
-                                        ->description("The next version of InvoicePlane (v1.6.2) is out for it's test phase. This version brings PayPal back as a default payment provider and many other fixes and features. Try to download it and test it locally to help us out finding any bugs before it gets released. Download it at https://invoiceplane.com/downloads")
-                                        ->icon('heroicon-o-information-circle')
-                                        ->iconColor('alert'),
+                                    ...array_map(
+                                        fn (array $news): Section => Section::make($news[0])
+                                            ->description($news[1])
+                                            ->icon('heroicon-o-information-circle')
+                                            ->iconColor($news[2] === 'success' ? 'success' : 'alert'),
+                                        self::NEWS
+                                    ),
                                 ]),
                         ]),
                 ])

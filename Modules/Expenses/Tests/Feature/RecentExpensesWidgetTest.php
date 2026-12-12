@@ -16,10 +16,10 @@ class RecentExpensesWidgetTest extends AbstractCompanyPanelTestCase
 {
     #[Test]
     #[Group('smoke')]
-    public function it_links_each_row_to_the_expenses_index_page(): void
+    public function it_links_each_row_to_the_expense_edit_page(): void
     {
         /* Arrange */
-        Expense::factory()
+        $expense = Expense::factory()
             ->for($this->company)
             ->create(['expense_number' => 'EXP-0001']);
 
@@ -29,7 +29,7 @@ class RecentExpensesWidgetTest extends AbstractCompanyPanelTestCase
 
         /* Assert */
         $component->assertSuccessful();
-        $component->assertSee(ExpenseResource::getUrl('index'), false);
+        $component->assertSee(ExpenseResource::getUrl('edit', ['record' => $expense]), false);
     }
 
     #[Test]

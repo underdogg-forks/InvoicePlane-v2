@@ -6,6 +6,7 @@ use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Modules\Core\Tests\AbstractCompanyPanelTestCase;
+use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\ExpenseCategoryResource;
 use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\Pages\CreateExpenseCategory;
 use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\Pages\EditExpenseCategory;
 use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\Pages\ListExpenseCategories;
@@ -55,7 +56,7 @@ class ExpenseCategoriesTest extends AbstractCompanyPanelTestCase
      *   "category_name": "Travel"
      * }
      */
-    public function it_creates_an_expense_category_through_a_modal(): void
+    public function it_creates_an_expense_category_through_the_create_page(): void
     {
         /* Arrange */
         $payload = [
@@ -64,12 +65,12 @@ class ExpenseCategoriesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenseCategories::class)
-            ->mountAction('create')
+            ->test(CreateExpenseCategory::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
+        $component->assertRedirect(ExpenseCategoryResource::getUrl('index'));
         $component
             ->assertSuccessful()
             ->assertHasNoErrors();
@@ -84,17 +85,16 @@ class ExpenseCategoriesTest extends AbstractCompanyPanelTestCase
      * @payload missing: category_name
      * {}
      */
-    public function it_fails_to_create_category_through_a_modal_without_required_category_name(): void
+    public function it_fails_to_create_category_through_the_create_page_without_required_category_name(): void
     {
         /* Arrange */
         $payload = ['category_name' => null];
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenseCategories::class)
-            ->mountAction('create')
+            ->test(CreateExpenseCategory::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['category_name']);

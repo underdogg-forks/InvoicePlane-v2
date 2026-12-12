@@ -18,9 +18,7 @@ class RecentPaymentsWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        // PaymentResource only registers an 'index' page — editing happens
-        // via a modal action on that page's table, not a dedicated edit/view
-        // page — so this is the most specific URL a row can link to.
+        // Payments have no view page (v1 neither); rows link to the payments list.
         return parent::table($table)
             ->recordUrl(fn (Payment $record): string => PaymentResource::getUrl('index'));
     }

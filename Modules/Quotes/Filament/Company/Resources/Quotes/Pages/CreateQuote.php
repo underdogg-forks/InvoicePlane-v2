@@ -4,14 +4,24 @@ namespace Modules\Quotes\Filament\Company\Resources\Quotes\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Quotes\Filament\Company\Resources\Quotes\QuoteResource;
 use Modules\Quotes\Services\QuoteService;
 
 use function request;
 
+/**
+ * v1 quotes/modal_create_quote: client, quote date, password and group (plus the fields v2
+ * requires up front: number, status). Like v1, creating lands on the quote screen
+ * (EditQuote = v1 quotes/view), where the items are added.
+ */
 class CreateQuote extends CreateRecord
 {
+    use HasLegacyLayout;
+
     protected static string $resource = QuoteResource::class;
+
+    protected string $view = 'quotes::filament.company.resources.quotes.pages.create-quote';
 
     public function create(bool $another = false): void
     {

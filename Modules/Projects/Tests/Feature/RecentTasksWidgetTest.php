@@ -16,10 +16,10 @@ class RecentTasksWidgetTest extends AbstractCompanyPanelTestCase
 {
     #[Test]
     #[Group('smoke')]
-    public function it_links_each_row_to_the_tasks_index_page(): void
+    public function it_links_each_row_to_the_task_edit_page(): void
     {
         /* Arrange */
-        Task::factory()
+        $task = Task::factory()
             ->for($this->company)
             ->create(['task_number' => 'TSK-0001']);
 
@@ -29,7 +29,7 @@ class RecentTasksWidgetTest extends AbstractCompanyPanelTestCase
 
         /* Assert */
         $component->assertSuccessful();
-        $component->assertSee(TaskResource::getUrl('index'), false);
+        $component->assertSee(TaskResource::getUrl('edit', ['record' => $task]), false);
     }
 
     #[Test]

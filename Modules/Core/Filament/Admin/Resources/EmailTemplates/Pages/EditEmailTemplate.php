@@ -5,14 +5,21 @@ namespace Modules\Core\Filament\Admin\Resources\EmailTemplates\Pages;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Admin\Concerns\RedirectsToIndex;
 use Modules\Core\Filament\Admin\Resources\EmailTemplates\EmailTemplateResource;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Core\Models\EmailTemplate;
 use Modules\Core\Services\EmailTemplateService;
 use Throwable;
 
 class EditEmailTemplate extends EditRecord
 {
+    use HasLegacyLayout;
+    use RedirectsToIndex;
+
     protected static string $resource = EmailTemplateResource::class;
+
+    protected string $view = 'core::filament.admin.resources.email-templates.pages.edit-email-template';
 
     public function save(bool $shouldRedirect = true, bool $shouldSendSavedNotification = true): void
     {

@@ -13,15 +13,39 @@ use Filament\Tables\Table;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
 use Modules\Core\Enums\UserRole;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Core\Models\Company;
 use Modules\Core\Models\User;
 use Modules\Core\Services\UserService;
 
+/**
+ * v2-only page (v1 was single-company): the companies the user may work in, with a
+ * "Switch" action. Rendered with the v1 index-page conventions (headerbar + striped table).
+ */
 class MyCompanies extends Page implements HasTable
 {
+    use HasLegacyLayout;
     use InteractsWithTable;
 
     protected string $view = 'core::filament.company.pages.my-companies';
+
+    public function getTitle(): string
+    {
+        return trans('ip.my_companies');
+    }
+
+    /**
+     * The user's role names as shown in the "Role" column.
+     */
+    public function roleLabel(): string
+    {
+        /** @var User $user */
+        $user = auth()->user();
+
+        return $user->getRoleNames()
+            ->map(fn (string $role): string => UserRole::tryFrom($role)?->label() ?? $role)
+            ->implode(', ');
+    }
 
     public function table(Table $table): Table
     {

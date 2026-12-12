@@ -3,9 +3,9 @@
 namespace Modules\Payments\Filament\Company\Resources\Payments\Schemas;
 
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas;
 use Filament\Schemas\Components\Grid;
@@ -131,9 +131,9 @@ class PaymentForm
                 Section::make(trans('ip.notes'))
                     ->columnSpanFull()
                     ->schema([
-                        MarkdownEditor::make('note')
-                            ->label(trans('ip.payment_note'))
-                            ->toolbarButtons(['bold', 'italic']),
+                        // v1 payments/form: plain textarea
+                        Textarea::make('note')
+                            ->label(trans('ip.payment_note')),
                     ])
                     ->collapsed(),
             ]);

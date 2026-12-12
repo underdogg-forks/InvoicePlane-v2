@@ -12,6 +12,7 @@ use Modules\Core\Models\TaxRate;
 use Modules\Core\Tests\AbstractCompanyPanelTestCase;
 use Modules\Expenses\Enums\ExpenseStatus;
 use Modules\Expenses\Enums\ExpenseType;
+use Modules\Expenses\Filament\Company\Resources\Expenses\ExpenseResource;
 use Modules\Expenses\Filament\Company\Resources\Expenses\Pages\CreateExpense;
 use Modules\Expenses\Filament\Company\Resources\Expenses\Pages\EditExpense;
 use Modules\Expenses\Filament\Company\Resources\Expenses\Pages\ListExpenses;
@@ -65,7 +66,7 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
     # region modals
     #[Test]
     #[Group('crud')]
-    public function it_creates_an_expense_through_a_modal(): void
+    public function it_creates_an_expense_through_the_create_page(): void
     {
         /* Arrange */
         $customer        = Relation::factory()->for($this->company)->customer()->create();
@@ -102,12 +103,12 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            ->mountAction('create')
+            ->test(CreateExpense::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
+        $component->assertRedirect(ExpenseResource::getUrl('index'));
         $component->assertHasNoFormErrors();
         $expectedPayload = Arr::except($payload, ['expenseItems']);
         $this->assertDatabaseHas('expenses', $expectedPayload);
@@ -115,7 +116,7 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_fails_to_create_expense_through_a_modal_without_required_expense_number(): void
+    public function it_fails_to_create_expense_through_the_create_page_without_required_expense_number(): void
     {
         /* Arrange */
         $category        = ExpenseCategory::factory()->for($this->company)->create();
@@ -153,10 +154,9 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            ->mountAction('create')
+            ->test(CreateExpense::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['expense_number' => 'required']);
@@ -164,7 +164,7 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_fails_to_create_expense_through_a_modal_without_required_expensed_at(): void
+    public function it_fails_to_create_expense_through_the_create_page_without_required_expensed_at(): void
     {
         /* Arrange */
         $category        = ExpenseCategory::factory()->for($this->company)->create();
@@ -202,10 +202,9 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            ->mountAction('create')
+            ->test(CreateExpense::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['expensed_at' => 'required']);
@@ -213,7 +212,7 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_fails_to_create_expense_through_a_modal_without_required_amount(): void
+    public function it_fails_to_create_expense_through_the_create_page_without_required_amount(): void
     {
         /* Arrange */
         $category        = ExpenseCategory::factory()->for($this->company)->create();
@@ -251,10 +250,9 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            ->mountAction('create')
+            ->test(CreateExpense::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['expense_amount' => 'required']);
@@ -262,7 +260,7 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_fails_to_create_expense_through_a_modal_without_required_category_id(): void
+    public function it_fails_to_create_expense_through_the_create_page_without_required_category_id(): void
     {
         /* Arrange */
         $category        = ExpenseCategory::factory()->for($this->company)->create();
@@ -300,10 +298,9 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            ->mountAction('create')
+            ->test(CreateExpense::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['category_id' => 'required']);
@@ -311,7 +308,7 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_fails_to_create_expense_through_a_modal_without_required_customer(): void
+    public function it_fails_to_create_expense_through_the_create_page_without_required_customer(): void
     {
         /* Arrange */
         $category        = ExpenseCategory::factory()->for($this->company)->create();
@@ -349,10 +346,9 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            ->mountAction('create')
+            ->test(CreateExpense::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['customer_id' => 'required']);
@@ -360,7 +356,7 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_fails_to_create_expense_through_a_modal_without_required_type(): void
+    public function it_fails_to_create_expense_through_the_create_page_without_required_type(): void
     {
         /* Arrange */
         $customer        = Relation::factory()->for($this->company)->customer()->create();
@@ -396,10 +392,9 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            ->mountAction('create')
+            ->test(CreateExpense::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component
@@ -410,7 +405,7 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_fails_to_create_expense_through_a_modal_without_required_status(): void
+    public function it_fails_to_create_expense_through_the_create_page_without_required_status(): void
     {
         /* Arrange */
         $category        = ExpenseCategory::factory()->for($this->company)->create();
@@ -448,10 +443,9 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            ->mountAction('create')
+            ->test(CreateExpense::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['expense_status' => 'required']);
@@ -582,9 +576,9 @@ class ExpensesTest extends AbstractCompanyPanelTestCase
         ];
 
         $component = Livewire::actingAs($this->user)
-            ->test(ListExpenses::class)
-            //->fillForm($payload)
-            ->callAction('create', data: $payload);
+            ->test(CreateExpense::class)
+            ->fillForm($payload)
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['expense_number' => 'required']);

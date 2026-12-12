@@ -20,11 +20,9 @@ class RecentTasksWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        // TaskResource only registers an 'index' page — editing happens via
-        // a modal action on that page's table, not a dedicated edit/view
-        // page — so this is the most specific URL a row can link to.
+        // Each row links to the task form (v1 tasks/form/{id}); v1 had no task view page.
         return parent::table($table)
-            ->recordUrl(fn (Task $record): string => TaskResource::getUrl('index'));
+            ->recordUrl(fn (Task $record): string => TaskResource::getUrl('edit', ['record' => $record]));
     }
 
     protected function getTableQuery(): Builder|Relation|null

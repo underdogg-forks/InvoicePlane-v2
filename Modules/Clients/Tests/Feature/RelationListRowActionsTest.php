@@ -43,7 +43,9 @@ class RelationListRowActionsTest extends AbstractCompanyPanelTestCase
         $prospect = Relation::factory()->for($this->company)->prospect()->create();
 
         /* Act */
-        $component = Livewire::actingAs($this->user)->test(ListRelations::class);
+        $component = Livewire::actingAs($this->user)->test(ListRelations::class)
+            // legacy list defaults to the v1 "active" status tab; show every status
+            ->set('activeTab', 'all');
 
         /* Assert */
         $component
@@ -62,7 +64,9 @@ class RelationListRowActionsTest extends AbstractCompanyPanelTestCase
         $prospect = Relation::factory()->for($this->company)->prospect()->create();
 
         /* Act */
-        $component = Livewire::actingAs($this->user)->test(ListRelations::class);
+        $component = Livewire::actingAs($this->user)->test(ListRelations::class)
+            // legacy list defaults to the v1 "active" status tab; show every status
+            ->set('activeTab', 'all');
 
         /* Assert */
         $component
@@ -89,8 +93,11 @@ class RelationListRowActionsTest extends AbstractCompanyPanelTestCase
             'user_id'      => $this->user->id,
         ]);
 
-        /* Act */
-        $component = Livewire::actingAs($this->user)->test(ListRelations::class);
+        /* Act — the legacy list defaults to the "active" status tab (v1 behaviour);
+         * show every status so both factory-made relations are on the page. */
+        $component = Livewire::actingAs($this->user)
+            ->test(ListRelations::class)
+            ->set('activeTab', 'all');
 
         /* Assert */
         $component

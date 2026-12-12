@@ -7,6 +7,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Modules\Core\Filament\Admin\Resources\MailQueues\Pages\CreateMailQueue;
+use Modules\Core\Filament\Admin\Resources\MailQueues\Pages\EditMailQueue;
 use Modules\Core\Filament\Admin\Resources\MailQueues\Pages\ListMailQueues;
 use Modules\Core\Filament\Admin\Resources\MailQueues\Schemas\MailQueueForm;
 use Modules\Core\Filament\Admin\Resources\MailQueues\Tables\MailQueuesTable;
@@ -37,7 +39,9 @@ class MailQueueResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListMailQueues::route('/'),
+            'index'  => ListMailQueues::route('/'),
+            'create' => CreateMailQueue::route('/create'),
+            'edit'   => EditMailQueue::route('/{record}/edit'),
         ];
     }
 }

@@ -5,12 +5,28 @@ namespace Modules\Payments\Filament\Company\Resources\Payments\Pages;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Payments\Filament\Company\Resources\Payments\PaymentResource;
 use Modules\Payments\Services\PaymentService;
 
+/**
+ * v1 payments/form (edit).
+ */
 class EditPayment extends EditRecord
 {
+    use HasLegacyLayout;
+
     protected static string $resource = PaymentResource::class;
+
+    protected string $view = 'payments::filament.company.resources.payments.pages.edit-payment';
+
+    /**
+     * v1 ".form-horizontal": label beside the control.
+     */
+    public function hasInlineLabels(): bool
+    {
+        return true;
+    }
 
     public function save(bool $shouldRedirect = true, bool $shouldSendSavedNotification = true): void
     {
@@ -46,5 +62,13 @@ class EditPayment extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         return app(PaymentService::class)->updatePayment($record, $data);
+    }
+
+    /**
+     * v1 returns to the index after saving.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
     }
 }

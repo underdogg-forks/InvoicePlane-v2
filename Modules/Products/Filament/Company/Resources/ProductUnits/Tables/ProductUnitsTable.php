@@ -19,8 +19,8 @@ class ProductUnitsTable
     {
         return $table
             ->columns([
-                TextColumn::make('unit_name')->label(trans('ip.unit_name')),
-                TextColumn::make('unit_name_plrl')->label(trans('ip.unit_name_plrl')),
+                TextColumn::make('unit_name')->label(trans('ip.unit_name'))->searchable(),
+                TextColumn::make('unit_name_plrl')->label(trans('ip.unit_name_plrl'))->searchable(),
             ])
             ->filters([
             ])

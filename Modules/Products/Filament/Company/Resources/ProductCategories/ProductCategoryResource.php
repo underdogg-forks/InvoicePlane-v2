@@ -9,6 +9,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Core\Enums\Permission;
 use Modules\Core\Filament\Company\Resources\BaseResource;
+use Modules\Products\Filament\Company\Resources\ProductCategories\Pages\CreateProductCategory;
+use Modules\Products\Filament\Company\Resources\ProductCategories\Pages\EditProductCategory;
 use Modules\Products\Filament\Company\Resources\ProductCategories\Pages\ListProductCategories;
 use Modules\Products\Filament\Company\Resources\ProductCategories\Schemas\ProductCategoryForm;
 use Modules\Products\Filament\Company\Resources\ProductCategories\Tables\ProductCategoriesTable;
@@ -60,7 +62,9 @@ class ProductCategoryResource extends BaseResource
     public static function getPages(): array
     {
         return [
-            'index' => ListProductCategories::route('/'),
+            'index'  => ListProductCategories::route('/'),
+            'create' => CreateProductCategory::route('/create'),
+            'edit'   => EditProductCategory::route('/{record}/edit'),
         ];
     }
 

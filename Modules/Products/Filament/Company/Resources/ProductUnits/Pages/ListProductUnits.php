@@ -2,26 +2,29 @@
 
 namespace Modules\Products\Filament\Company\Resources\ProductUnits\Pages;
 
-use Filament\Actions\CreateAction;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Products\Filament\Company\Resources\ProductUnits\ProductUnitResource;
-use Modules\Products\Services\ProductUnitService;
 
+/**
+ * v1 units/index: headerbar with "New" and the pager above the striped table.
+ */
 class ListProductUnits extends ListRecords
 {
+    use HasLegacyLayout;
+
     protected static string $resource = ProductUnitResource::class;
 
+    protected string $view = 'products::filament.company.resources.product-units.pages.list-product-units';
+
+    /**
+     * The v1 headerbar links straight to the create page; no modal create action.
+     *
+     * @return array<Action>
+     */
     protected function getHeaderActions(): array
     {
-        return [
-            CreateAction::make()
-                ->mutateDataUsing(function (array $data) {
-                    return $data;
-                })
-                ->action(function (array $data) {
-                    app(ProductUnitService::class)->createProductUnit($data);
-                })
-                ->modalWidth('full'),
-        ];
+        return [];
     }
 }

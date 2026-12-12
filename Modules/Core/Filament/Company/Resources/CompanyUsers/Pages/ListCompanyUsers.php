@@ -8,11 +8,22 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Pages\ListRecords;
 use Modules\Core\Enums\UserRole;
 use Modules\Core\Filament\Company\Resources\CompanyUsers\CompanyUserResource;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Core\Models\User;
 
+/**
+ * v1 users/index + users/partial_users_table: the company's team members in v1's
+ * user-accounts table. Adding a member (v1 "New" button) and removing one (row
+ * "Options" dropdown) stay the Filament actions `add_user` / `remove`, mounted
+ * from the legacy buttons.
+ */
 class ListCompanyUsers extends ListRecords
 {
+    use HasLegacyLayout;
+
     protected static string $resource = CompanyUserResource::class;
+
+    protected string $view = 'core::filament.company.resources.company-users.pages.list-company-users';
 
     protected function getHeaderActions(): array
     {

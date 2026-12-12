@@ -81,15 +81,12 @@ class QuotesTable
                             app(QuoteService::class)->duplicateQuote($record);
                         })
                         ->successNotificationTitle(trans('ip.quote_duplicated')),
+                    // v1 "quotes/generate_pdf/{id}" (row option "Download PDF").
                     Action::make('download pdf')
                         ->visible(fn () => auth()->user()?->can(Permission::DOWNLOAD_QUOTES->value))
-
                         ->label(trans('ip.download_pdf'))
-                        ->modalDescription(
-                            'todo: make sure we can download the PDF of the Quote through an action,
-                            so need for modal anymore'
-                        )
-                        ->action(function (Quote $record): void {}),
+                        ->icon('heroicon-o-printer')
+                        ->action(fn (Quote $record) => app(QuoteService::class)->generatePdf($record)),
                     EmailQuoteAction::make()
                         ->visible(fn () => auth()->user()?->can(Permission::EMAIL_QUOTES->value))
                         ->disabled(function (Quote $record): bool {
@@ -126,6 +123,9 @@ class QuotesTable
                         ->visible(fn (Quote $record) => $record->quote_status !== QuoteStatus::CONVERTED
                             && auth()->user()?->can(Permission::CONVERT_TO_INVOICE_QUOTES->value))
                         ->requiresConfirmation()
+                        // v1 modal_quote_to_invoice.php title / button.
+                        ->modalHeading(trans('ip.quote_to_invoice'))
+                        ->modalSubmitActionLabel(trans('ip.submit'))
                         ->action(function (Quote $record): void {
                             try {
                                 app(QuoteService::class)->convertQuoteToInvoice($record);
@@ -146,9 +146,12 @@ class QuotesTable
                         ->icon('heroicon-o-archive-box')
                         ->visible(fn () => auth()->user()?->can(Permission::ARCHIVE_QUOTES->value))
                         ->action(function (Quote $record): void {}),
+                    // v1 modal_delete_quote.php texts.
                     DeleteAction::make('delete')
                         ->visible(fn () => auth()->user()?->can(Permission::DELETE_QUOTES->value))
-
+                        ->modalHeading(trans('ip.delete_quote'))
+                        ->modalDescription(trans('ip.delete_quote_warning'))
+                        ->modalSubmitActionLabel(trans('ip.confirm_deletion'))
                         ->action(function (Quote $quote) {
                             app(QuoteService::class)->deleteQuote($quote);
                         }),

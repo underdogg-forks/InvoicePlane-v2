@@ -9,6 +9,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Core\Enums\Permission;
 use Modules\Core\Filament\Company\Resources\BaseResource;
+use Modules\Products\Filament\Company\Resources\ProductUnits\Pages\CreateProductUnit;
+use Modules\Products\Filament\Company\Resources\ProductUnits\Pages\EditProductUnit;
 use Modules\Products\Filament\Company\Resources\ProductUnits\Pages\ListProductUnits;
 use Modules\Products\Filament\Company\Resources\ProductUnits\Schemas\ProductUnitForm;
 use Modules\Products\Filament\Company\Resources\ProductUnits\Tables\ProductUnitsTable;
@@ -62,7 +64,9 @@ class ProductUnitResource extends BaseResource
     public static function getPages(): array
     {
         return [
-            'index' => ListProductUnits::route('/'),
+            'index'  => ListProductUnits::route('/'),
+            'create' => CreateProductUnit::route('/create'),
+            'edit'   => EditProductUnit::route('/{record}/edit'),
         ];
     }
 

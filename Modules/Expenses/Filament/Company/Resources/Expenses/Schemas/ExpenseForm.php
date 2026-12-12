@@ -6,6 +6,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
@@ -148,9 +149,19 @@ class ExpenseForm
                             ->defaultItems(0)
                             ->relationship('expenseItems')
                             ->label(trans('ip.expense_items'))
+                            // The legacy form's "Expense Items" panel heading is the label.
+                            ->hiddenLabel()
                             ->reorderable()
                             ->addActionLabel(trans('ip.add_new_row'))
                             ->columns(6) // Adjust columns to control field widths
+                            // v1 item table look (invoices/partial_itemlist_table.php): one table row per item.
+                            ->table([
+                                TableColumn::make(trans('ip.item'))->markAsRequired(),
+                                TableColumn::make(trans('ip.quantity'))->markAsRequired(),
+                                TableColumn::make(trans('ip.price'))->markAsRequired(),
+                                TableColumn::make(trans('ip.discount')),
+                                TableColumn::make(trans('ip.subtotal')),
+                            ])
                             ->schema([
                                 Select::make('item_id')
                                     ->label(trans('ip.item'))

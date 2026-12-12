@@ -1,0 +1,283 @@
+/*
+|--------------------------------------------------------------------------
+| InvoicePlane v1.7.3 "legacy layouts"
+|--------------------------------------------------------------------------
+| The ported v1 views are written with Tailwind utilities in their Blade
+| files (see Modules/Core/resources/views/components/legacy). This file only
+| holds what utilities in a Blade file cannot reach:
+|
+|   1. Filament's own layout shell (so the v1 navbar / icon sidebar /
+|      "#main-content" sit exactly where they did in v1);
+|   2. Filament form fields rendered inside a legacy page, restyled to the
+|      Bootstrap 3 ".form-control" look;
+|   3. Filament tables/modals rendered inside a legacy page.
+*/
+
+/* ---- 1. Layout shell ---------------------------------------------------- */
+
+body:has(.fi-topbar-legacy) {
+    @apply bg-white;
+    font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* v1 "#main-area": icon sidebar + content, full height below the 50px navbar. */
+body:has(.fi-topbar-legacy) .fi-layout {
+    @apply flex min-h-[calc(100vh-51px)] flex-row items-stretch;
+}
+
+body:has(.fi-topbar-legacy) .fi-main-ctn {
+    @apply min-w-0 flex-1 bg-white !opacity-100;
+}
+
+body:has(.fi-topbar-legacy),
+body:has(.fi-topbar-legacy) .fi-body {
+    font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* v1 "#main-content" has no padding of its own: the headerbar is flush with the navbar. */
+body:has(.fi-topbar-legacy) .fi-main:has(.ip-legacy-page) {
+    @apply mx-0 max-w-none bg-white p-0;
+}
+
+body:has(.fi-topbar-legacy) .fi-layout,
+body:has(.fi-topbar-legacy).fi-body {
+    @apply bg-white;
+}
+
+.ip-legacy-page.fi-page,
+.ip-legacy-page .fi-page-header-main-ctn,
+.ip-legacy-page .fi-page-main,
+.ip-legacy-page .fi-page-content {
+    @apply block gap-0 p-0;
+}
+
+.ip-legacy-page a:not(.btn):not(.dropdown-button) {
+    @apply text-[#2C8EDD];
+}
+
+.ip-legacy-page a:not(.btn):not(.dropdown-button):hover {
+    @apply underline;
+}
+
+.ip-legacy-page hr {
+    @apply my-[20px] border-0 border-t border-[#eee];
+}
+
+.ip-legacy-page h3 {
+    @apply text-[24px] font-medium leading-[1.1];
+}
+
+.ip-legacy-page h4 {
+    @apply text-[18px] font-medium leading-[1.1];
+}
+
+/* ---- 2. Filament form fields -> Bootstrap 3 ".form-control" ------------- */
+
+.ip-legacy-page .fi-fo-field {
+    @apply gap-y-[5px];
+}
+
+.ip-legacy-page .fi-fo-field-label-content {
+    @apply text-[14px] font-normal leading-[1.428571429] text-[#333];
+}
+
+.ip-legacy-page .fi-input-wrp {
+    @apply rounded-[4px] bg-white shadow-[inset_0_1px_1px_rgba(0,0,0,.075)] ring-1 ring-[#ccc];
+}
+
+.ip-legacy-page .fi-input-wrp:not(.fi-disabled):not(:has(.fi-ac-action:focus)):focus-within {
+    @apply shadow-[inset_0_1px_1px_rgba(0,0,0,.075),0_0_8px_rgba(102,175,233,.6)] ring-1 ring-[#66afe9];
+}
+
+.ip-legacy-page .fi-input-wrp.fi-invalid {
+    @apply ring-[#a94442];
+}
+
+.ip-legacy-page .fi-input-wrp.fi-disabled {
+    @apply bg-[#eee];
+}
+
+.ip-legacy-page .fi-input,
+.ip-legacy-page select.fi-select-input {
+    @apply min-h-[34px] px-[12px] py-[6px] text-[14px] leading-[1.428571429] text-[#555];
+}
+
+.ip-legacy-page .fi-select-input .fi-select-input-btn {
+    @apply min-h-[34px] px-[12px] py-[6px] text-[14px] leading-[1.428571429] text-[#555];
+}
+
+.ip-legacy-page .fi-select-input .fi-select-input-ctn,
+.ip-legacy-page .fi-fo-select .fi-select-input {
+    @apply min-h-0 p-0;
+}
+
+.ip-legacy-page .fi-fo-textarea textarea {
+    @apply px-[12px] py-[6px] text-[14px] leading-[1.428571429] text-[#555];
+}
+
+.ip-legacy-page .fi-fo-field-wrp-error-message,
+.ip-legacy-page .fi-fo-field-wrp-error-list {
+    @apply text-[12px] text-[#a94442];
+}
+
+.ip-legacy-page .fi-fo-field-wrp-helper-text,
+.ip-legacy-page .fi-sc-text {
+    @apply text-[12px] text-[#737373];
+}
+
+.ip-legacy-page .fi-section {
+    @apply rounded-[4px] shadow-[0_1px_1px_rgba(0,0,0,.05)] ring-1 ring-[#ddd];
+}
+
+.ip-legacy-page .fi-section-header {
+    @apply rounded-t-[3px] border-b border-[#ddd] bg-[#f5f5f5] px-[15px] py-[10px];
+}
+
+.ip-legacy-page .fi-section-header-heading {
+    @apply text-[14px] font-normal text-[#333];
+}
+
+/* ---- 3. Filament tables inside a legacy page ---------------------------- */
+
+.ip-legacy-page .fi-ta-ctn {
+    @apply rounded-none shadow-none ring-0;
+}
+
+.ip-legacy-page .fi-ta-table {
+    @apply text-[13px];
+}
+
+.ip-legacy-page .fi-ta-header-cell {
+    @apply border-b-2 border-[#ddd] bg-white px-[8px] py-[8px] text-[13px] font-bold text-[#333];
+}
+
+.ip-legacy-page .fi-ta-cell {
+    @apply px-[8px] py-[4px];
+}
+
+.ip-legacy-page .fi-ta-row:nth-of-type(odd) {
+    @apply bg-[#f9f9f9];
+}
+
+.ip-legacy-page .fi-ta-row:hover {
+    @apply bg-[#f5f5f5];
+}
+
+/* ---- Reports (agent: corepages) ------------------------------------------
+   v1 delivered reports as a PDF. The ported report pages print the on-screen
+   report instead: hide the v1 navbar / icon sidebar so only ".ip-legacy-report"
+   (plus nothing else — the options form is "print:hidden" in its Blade) prints. */
+@media print {
+    body:has(.ip-legacy-report) .fi-topbar-legacy,
+    body:has(.ip-legacy-report) .fi-sidebar-legacy {
+        display: none !important;
+    }
+}
+
+/* ---- Quotes: v1 "#item_table" + totals (quotes/partial_itemlist_table.php) ----
+   The quote items are a Filament table repeater (.ip-quote-item-table); this gives it the
+   v1 look: bordered condensed rows, hidden <thead> (as v1), BS3 ".input-group-addon" captions. */
+
+.ip-legacy-page .ip-quote-item-table.fi-fo-table-repeater > table {
+    @apply rounded-none border border-[#ddd] shadow-none ring-0;
+}
+
+.ip-legacy-page .ip-quote-item-table.fi-fo-table-repeater > table > thead {
+    display: none !important;
+}
+
+.ip-legacy-page .ip-quote-item-table.fi-fo-table-repeater > table > tbody > tr > td {
+    @apply border-[#ddd] align-middle;
+}
+
+.ip-legacy-page .ip-quote-item-table.fi-fo-table-repeater > table > tbody > tr:nth-of-type(even) {
+    @apply bg-[#fcfcfc];
+}
+
+/* The repeater's own add button is replaced by the v1 ".btn_add_row" button below the table. */
+.ip-legacy-page .ip-quote-item-table .fi-fo-table-repeater-add {
+    display: none;
+}
+
+.ip-legacy-page .ip-quote-item-table .fi-input-wrp-prefix,
+.ip-legacy-page .discount-field .fi-input-wrp-suffix {
+    @apply self-stretch bg-[#eee] px-[10px] text-[#555];
+}
+
+.ip-legacy-page .ip-quote-item-table .fi-input-wrp-prefix {
+    @apply rounded-l-[4px] border-r border-[#ccc];
+}
+
+.ip-legacy-page .discount-field .fi-input-wrp-suffix {
+    @apply rounded-r-[4px] border-l border-[#ccc];
+}
+
+.ip-legacy-page .ip-quote-item-table .fi-input-wrp-label,
+.ip-legacy-page .discount-field .fi-input-wrp-label {
+    @apply text-[13px] text-[#555];
+}
+
+/* ---- Session screens (agent: corepages) -----------------------------------
+   v1 login / password reset pages: plain white document, system font — the
+   Filament "simple" card layout is not used (see legacy/layout/auth.blade.php). */
+body:has(.ip-legacy-auth-layout) {
+    @apply bg-white;
+    font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* v1 item-name column is the wide one (the hidden <thead> can no longer size it). */
+.ip-legacy-page .ip-quote-item-table.fi-fo-table-repeater > table > tbody > tr > td:has(.fi-fo-select) {
+    width: 36%;
+    min-width: 260px;
+}
+
+/* ---- admin agent: native <select> Filament fields (Select without ->native(false)) ----
+   The ".fi-fo-select .fi-select-input { p-0 }" reset above is meant for the custom (JS) select's
+   container; a native select IS the control, so give it the ".form-control" box back. */
+.ip-legacy-page .fi-fo-select select.fi-select-input {
+    @apply min-h-[34px] py-[6px] ps-[12px] pe-[32px];
+}
+
+/* ---- Invoices: v1 item table (invoices/partial_itemlist_table.php) --------
+   The invoice items are the form's real Filament repeater (InvoiceForm, class
+   "ip-legacy-itemlist"); these rules give it the look of v1's condensed, bordered
+   "#item_table": one bordered block per item, 5px cell padding, addon-labelled inputs.
+   The repeater's own "add" button is hidden — the v1 ".btn_add_row" button below the
+   table mounts the same repeater action. */
+
+.ip-legacy-page .ip-legacy-itemlist .fi-fo-repeater-items {
+    @apply gap-0 border-b border-l border-r border-[#ddd];
+}
+
+.ip-legacy-page .ip-legacy-itemlist .fi-fo-repeater-item {
+    @apply flex rounded-none border-t border-[#ddd] bg-white shadow-none ring-0;
+}
+
+.ip-legacy-page .ip-legacy-itemlist .fi-fo-repeater-item:nth-of-type(even) {
+    @apply bg-[#f9f9f9];
+}
+
+.ip-legacy-page .ip-legacy-itemlist .fi-fo-repeater-item-header {
+    @apply order-2 flex-col justify-between gap-[5px] border-0 border-l border-[#ddd] px-[5px] py-[5px];
+}
+
+.ip-legacy-page .ip-legacy-itemlist .fi-fo-repeater-item-content {
+    @apply order-1 min-w-0 flex-1 border-0 p-[5px];
+}
+
+.ip-legacy-page .ip-legacy-itemlist .ip-legacy-item {
+    @apply gap-[5px];
+}
+
+.ip-legacy-page .ip-legacy-itemlist .fi-input-wrp-prefix {
+    @apply border-r border-[#ccc] bg-[#eee] px-[8px] text-[12px] text-[#555];
+}
+
+.ip-legacy-page .ip-legacy-itemlist .fi-fo-repeater-add {
+    @apply hidden;
+}
+
+/* v1 partial_itemlist_table_invoice_discount.php: the two small "discount-field" inputs. */
+.ip-legacy-page .discount-field .fi-input {
+    @apply px-[8px] py-[4px] text-right text-[12px];
+}

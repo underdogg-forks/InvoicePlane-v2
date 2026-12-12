@@ -5,14 +5,21 @@ namespace Modules\Core\Filament\Admin\Resources\Numberings\Pages;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Admin\Concerns\RedirectsToIndex;
 use Modules\Core\Filament\Admin\Resources\Numberings\NumberingResource;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Core\Models\Numbering;
 use Modules\Core\Services\NumberingService;
 use Throwable;
 
 class EditNumbering extends EditRecord
 {
+    use HasLegacyLayout;
+    use RedirectsToIndex;
+
     protected static string $resource = NumberingResource::class;
+
+    protected string $view = 'core::filament.admin.resources.numberings.pages.edit-numbering';
 
     public function save(bool $shouldRedirect = true, bool $shouldSendSavedNotification = true): void
     {

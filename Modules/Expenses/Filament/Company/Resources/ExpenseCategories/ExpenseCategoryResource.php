@@ -9,6 +9,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Core\Enums\Permission;
 use Modules\Core\Filament\Company\Resources\BaseResource;
+use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\Pages\CreateExpenseCategory;
+use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\Pages\EditExpenseCategory;
 use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\Pages\ListExpenseCategories;
 use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\Schemas\ExpenseCategoryForm;
 use Modules\Expenses\Filament\Company\Resources\ExpenseCategories\Tables\ExpenseCategoriesTable;
@@ -60,7 +62,9 @@ class ExpenseCategoryResource extends BaseResource
     public static function getPages(): array
     {
         return [
-            'index' => ListExpenseCategories::route('/'),
+            'index'  => ListExpenseCategories::route('/'),
+            'create' => CreateExpenseCategory::route('/create'),
+            'edit'   => EditExpenseCategory::route('/{record}/edit'),
         ];
     }
 

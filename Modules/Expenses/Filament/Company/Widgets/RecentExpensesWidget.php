@@ -20,11 +20,9 @@ class RecentExpensesWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        // ExpenseResource only registers an 'index' page — editing happens
-        // via a modal action on that page's table, not a dedicated edit/view
-        // page — so this is the most specific URL a row can link to.
+        // Each row links to the expense form; expenses have no view page.
         return parent::table($table)
-            ->recordUrl(fn (Expense $record): string => ExpenseResource::getUrl('index'));
+            ->recordUrl(fn (Expense $record): string => ExpenseResource::getUrl('edit', ['record' => $record]));
     }
 
     protected function getTableQuery(): Builder|Relation|null

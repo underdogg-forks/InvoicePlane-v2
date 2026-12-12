@@ -9,6 +9,7 @@ use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas;
@@ -21,6 +22,7 @@ use Modules\Clients\Services\RelationService;
 use Modules\Core\Enums\NumberingType;
 use Modules\Core\Filament\Company\Actions\InsertNoteTemplateAction;
 use Modules\Core\Models\Setting;
+use Modules\Core\Models\TaxRate;
 use Modules\Core\Support\DateHelpers;
 use Modules\Invoices\Enums\InvoiceStatus;
 use Modules\Invoices\Models\Invoice;
@@ -28,6 +30,7 @@ use Modules\Invoices\Services\InvoiceService;
 use Modules\Invoices\Support\InvoiceCalculator;
 use Modules\Invoices\Support\InvoiceNumberGenerator;
 use Modules\Products\Models\Product;
+use Modules\Products\Models\ProductUnit;
 
 class InvoiceForm
 {
@@ -181,48 +184,142 @@ class InvoiceForm
                 Section::make(trans('ip.invoice_items'))
                     ->collapsed()
                     ->schema([
+                        // Rendered by the legacy invoice view (v1 invoices/partial_itemlist_table.php):
+                        // two v1 rows per item, every input carrying its v1 "input-group-addon" label
+                        // as a prefix. State paths and validation rules are unchanged.
                         Repeater::make('invoiceItems')
                             ->defaultItems(0)
                             ->relationship('invoiceItems')
                             ->label(trans('ip.invoice_items'))
+                            ->hiddenLabel()
                             ->reorderable()
                             ->addActionLabel(trans('ip.add_new_row'))
+                            ->extraAttributes(['class' => 'ip-legacy-itemlist'])
                             //->dehydrated()
                             ->schema([
-                                Grid::make(6) // Adjust the number of columns as needed
+                                Grid::make(12)
+                                    ->extraAttributes(['class' => 'ip-legacy-item'])
                                     ->schema([
+                                        // v1 row 1: item, quantity, price, item discount, tax rate
                                         Select::make('product_id')
                                             ->label(trans('ip.product'))
+                                            ->hiddenLabel()
+                                            ->prefix(trans('ip.product'))
                                             ->options(Product::query()->pluck('product_name', 'id')->toArray())
                                             ->searchable()
                                             ->preload()
                                             ->required()
-                                            ->dehydrated(),
+                                            ->dehydrated()
+                                            ->live()
+                                            ->afterStateUpdated(function (callable $set, callable $get, $state): void {
+                                                // v1 product lookup: picking a product fills the blank item fields.
+                                                $product = Product::query()->find($state);
 
-                                        TextEntry::make('product_name')
-                                            ->state(fn ($get) => Product::query()->find($get('product_id'))?->product_name)
-                                            ->disabled(),
+                                                if ( ! $product) {
+                                                    return;
+                                                }
+
+                                                blank($get('item_name')) && $set('item_name', $product->product_name);
+                                                blank($get('description')) && $set('description', $product->description);
+                                                blank($get('price')) && $set('price', (float) $product->price);
+                                                blank($get('quantity')) && $set('quantity', 1);
+                                                blank($get('tax_rate_id')) && $set('tax_rate_id', $product->tax_rate_id);
+                                                blank($get('product_unit_id')) && $set('product_unit_id', $product->unit_id);
+
+                                                (new InvoiceCalculator())->updateItemTotals($set, $get);
+                                            })
+                                            ->columnSpan(['default' => 12, 'lg' => 3]),
+
+                                        TextInput::make('item_name')
+                                            ->label(trans('ip.item'))
+                                            ->hiddenLabel()
+                                            ->prefix(trans('ip.item'))
+                                            ->maxLength(255)
+                                            ->columnSpan(['default' => 12, 'lg' => 3]),
 
                                         TextInput::make('quantity')
+                                            ->label(trans('ip.quantity'))
+                                            ->hiddenLabel()
+                                            ->prefix(trans('ip.quantity'))
                                             ->numeric()
                                             ->required()
-                                            ->dehydrated(),
+                                            ->dehydrated()
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(fn (callable $set, callable $get) => (new InvoiceCalculator())->updateItemTotals($set, $get))
+                                            ->columnSpan(['default' => 12, 'lg' => 2]),
 
                                         TextInput::make('price')
+                                            ->label(trans('ip.price'))
+                                            ->hiddenLabel()
+                                            ->prefix(trans('ip.price'))
                                             ->numeric()
                                             ->required()
-                                            ->dehydrated(),
+                                            ->dehydrated()
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(fn (callable $set, callable $get) => (new InvoiceCalculator())->updateItemTotals($set, $get))
+                                            ->columnSpan(['default' => 12, 'lg' => 2]),
 
                                         TextInput::make('discount')
-                                            ->numeric()
-                                            ->default(0)
-                                            ->dehydrated(),
-
-                                        TextInput::make('subtotal')
+                                            ->label(trans('ip.discount'))
+                                            ->hiddenLabel()
+                                            ->prefix(trans('ip.discount'))
                                             ->numeric()
                                             ->default(0)
                                             ->dehydrated()
-                                            ->disabled(),
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(fn (callable $set, callable $get) => (new InvoiceCalculator())->updateItemTotals($set, $get))
+                                            ->columnSpan(['default' => 12, 'lg' => 2]),
+
+                                        // v1 row 2: description, tax rate, product unit, subtotal
+                                        Textarea::make('description')
+                                            ->label(trans('ip.description'))
+                                            ->hiddenLabel()
+                                            ->placeholder(trans('ip.item_description'))
+                                            ->rows(2)
+                                            ->columnSpan(['default' => 12, 'lg' => 6]),
+
+                                        Select::make('tax_rate_id')
+                                            ->label(trans('ip.tax_rate'))
+                                            ->hiddenLabel()
+                                            ->prefix(trans('ip.tax_rate'))
+                                            ->placeholder(trans('ip.none'))
+                                            ->options(fn (): array => TaxRate::query()
+                                                ->orderBy('name')
+                                                ->get()
+                                                ->mapWithKeys(fn (TaxRate $taxRate) => [
+                                                    $taxRate->id => number_format((float) $taxRate->rate, 2) . '% - ' . $taxRate->name,
+                                                ])
+                                                ->all())
+                                            ->columnSpan(['default' => 12, 'lg' => 2]),
+
+                                        Select::make('product_unit_id')
+                                            ->label(trans('ip.product_unit'))
+                                            ->hiddenLabel()
+                                            ->prefix(trans('ip.product_unit'))
+                                            ->placeholder(trans('ip.none'))
+                                            ->options(fn (): array => ProductUnit::query()
+                                                ->orderBy('unit_name')
+                                                ->get()
+                                                ->mapWithKeys(fn (ProductUnit $unit) => [
+                                                    $unit->id => $unit->unit_name . '/' . $unit->unit_name_plrl,
+                                                ])
+                                                ->all())
+                                            ->columnSpan(['default' => 12, 'lg' => 2]),
+
+                                        TextEntry::make('product_name')
+                                            ->state(fn ($get) => Product::query()->find($get('product_id'))?->product_name)
+                                            ->disabled()
+                                            ->hidden(),
+
+                                        TextInput::make('subtotal')
+                                            ->label(trans('ip.subtotal'))
+                                            ->hiddenLabel()
+                                            ->prefix(trans('ip.subtotal'))
+                                            ->numeric()
+                                            ->default(0)
+                                            ->dehydrated()
+                                            ->disabled()
+                                            ->columnSpan(['default' => 12, 'lg' => 2]),
                                     ]),
                             ])
                             ->columns(1)
@@ -260,14 +357,17 @@ class InvoiceForm
                                                 (new InvoiceCalculator())->updateGrandTotal($set, $get);
                                             }),
 
+                                        // v1 partial_itemlist_table_invoice_discount.php: label-less, currency / % addon.
                                         TextInput::make('invoice_discount_amount')
                                             ->label(trans('ip.discount_amount'))
-                                            ->inlineLabel()
+                                            ->hiddenLabel()
+                                            ->suffix(trans('ip.amount'))
                                             ->nullable(),
 
                                         TextInput::make('invoice_discount_percent')
                                             ->label(trans('ip.discount_percent'))
-                                            ->inlineLabel()
+                                            ->hiddenLabel()
+                                            ->suffix('%')
                                             ->nullable(),
 
                                         TextInput::make('invoice_tax_total')

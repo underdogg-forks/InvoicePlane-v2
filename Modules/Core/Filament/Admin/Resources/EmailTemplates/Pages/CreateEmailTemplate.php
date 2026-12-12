@@ -4,13 +4,20 @@ namespace Modules\Core\Filament\Admin\Resources\EmailTemplates\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Admin\Concerns\RedirectsToIndex;
 use Modules\Core\Filament\Admin\Resources\EmailTemplates\EmailTemplateResource;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Core\Services\EmailTemplateService;
 use Throwable;
 
 class CreateEmailTemplate extends CreateRecord
 {
+    use HasLegacyLayout;
+    use RedirectsToIndex;
+
     protected static string $resource = EmailTemplateResource::class;
+
+    protected string $view = 'core::filament.admin.resources.email-templates.pages.create-email-template';
 
     public function create(bool $another = false): void
     {

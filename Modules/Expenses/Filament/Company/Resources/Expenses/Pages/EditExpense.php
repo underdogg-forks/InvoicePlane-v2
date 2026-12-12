@@ -5,14 +5,22 @@ namespace Modules\Expenses\Filament\Company\Resources\Expenses\Pages;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Expenses\Filament\Company\Resources\Expenses\ExpenseResource;
 use Modules\Expenses\Models\Expense;
 use Modules\Expenses\Services\ExpenseService;
 use Throwable;
 
+/**
+ * Expense form (edit) in the v1 form layout — v1 had no expenses module.
+ */
 class EditExpense extends EditRecord
 {
+    use HasLegacyLayout;
+
     protected static string $resource = ExpenseResource::class;
+
+    protected string $view = 'expenses::filament.company.resources.expenses.pages.edit-expense';
 
     public function save(bool $shouldRedirect = true, bool $shouldSendSavedNotification = true): void
     {
@@ -36,6 +44,14 @@ class EditExpense extends EditRecord
         if ($shouldRedirect) {
             $this->redirect($this->getRedirectUrl());
         }
+    }
+
+    /**
+     * v1 returns to the index after saving.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
     }
 
     protected function getHeaderActions(): array

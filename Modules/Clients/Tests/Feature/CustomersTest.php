@@ -10,7 +10,9 @@ use Modules\Clients\Enums\CommunicationType;
 use Modules\Clients\Enums\RelationStatus;
 use Modules\Clients\Enums\RelationType;
 use Modules\Clients\Filament\Company\Resources\Relations\Pages\CreateRelation;
+use Modules\Clients\Filament\Company\Resources\Relations\Pages\EditRelation;
 use Modules\Clients\Filament\Company\Resources\Relations\Pages\ListRelations;
+use Modules\Clients\Filament\Company\Resources\Relations\RelationResource;
 use Modules\Clients\Models\Relation;
 use Modules\Core\Tests\AbstractCompanyPanelTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,7 +44,9 @@ class CustomersTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListRelations::class, ['tenant' => Str::lower($this->company->search_code)]);
+            ->test(ListRelations::class, ['tenant' => Str::lower($this->company->search_code)])
+            // legacy list defaults to the v1 "active" status tab; show every status
+            ->set('activeTab', 'all');
 
         /* Assert */
         $component->assertSuccessful();
@@ -54,152 +58,22 @@ class CustomersTest extends AbstractCompanyPanelTestCase
     # region modals
     #[Test]
     #[Group('crud')]
-    /**
-     * @payload {
-     *   "company_name": "Beta LLC",
-     *   "relation_type": "CUSTOMER",
-     *   "relation_status": "ACTIVE",
-     *   "relation_number": "C123",
-     *   "registered_at": "2025-01-01"
-     * }
-     */
-    public function it_creates_a_customer_through_a_modal(): void
+    public function it_creates_customers_on_a_dedicated_page_instead_of_a_list_modal(): void
     {
-        /* Arrange */
-        $payload = [
-            'company_name'    => 'Beta LLC',
-            'relation_type'   => RelationType::CUSTOMER,
-            'relation_status' => RelationStatus::ACTIVE,
-            'relation_number' => 'C123',
-            'registered_at'   => Carbon::parse('2025-01-01')->toDateString(),
-        ];
-
         /* Act */
-        $component = Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction('create')
-            ->fillForm($payload)
-            ->callMountedAction()
-            ->assertHasNoFormErrors();
+        $component = Livewire::actingAs($this->user)->test(ListRelations::class)
+            // legacy list defaults to the v1 "active" status tab; show every status
+            ->set('activeTab', 'all');
 
-        /* Assert */
-        $component->assertSuccessful();
+        /* Assert — the legacy (v1) layout links "New" to the create page; the list page
+         * itself no longer carries a modal create action. */
+        $component
+            ->assertSuccessful()
+            ->assertActionDoesNotExist('create')
+            ->assertSee(RelationResource::getUrl('create'), escape: false);
 
-        $this->assertDatabaseHas('relations', $payload);
-    }
-
-    #[Test]
-    #[Group('crud')]
-    /**
-     * @payload {
-     *   "relation_type": "CUSTOMER",
-     *   "relation_status": "ACTIVE",
-     *   "relation_number": "C123"
-     * }
-     */
-    public function it_fails_through_a_modal_without_required_company_name(): void
-    {
-        /* Arrange */
-        $payload = [
-            // 'company_name' => 'Missing Inc.',
-            'relation_type'   => RelationType::CUSTOMER,
-            'relation_status' => RelationStatus::ACTIVE,
-            'relation_number' => 'C123',
-        ];
-
-        /* act & assert */
-        Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction('create')
-            ->fillForm($payload)
-            ->callMountedAction()
-            ->assertHasFormErrors(['company_name' => 'required']);
-    }
-
-    #[Test]
-    #[Group('crud')]
-    /**
-     * @payload {
-     *   "company_name": "Zeta Ltd.",
-     *   "relation_status": "ACTIVE",
-     *   "relation_number": "C123",
-     *   "registered_at": "2025-01-01"
-     * }
-     */
-    public function it_fails_through_a_modal_without_required_relation_type(): void
-    {
-        /* Arrange */
-        $payload = [
-            'company_name' => 'Zeta Ltd.',
-            // 'relation_type' => RelationType::CUSTOMER,
-            'relation_status' => RelationStatus::ACTIVE,
-            'relation_number' => 'C123',
-            'registered_at'   => Carbon::parse('2025-01-01')->toDateString(),
-        ];
-
-        /* act & assert */
-        Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction('create')
-            ->fillForm($payload)
-            ->callMountedAction()
-            ->assertHasFormErrors(['relation_type' => 'required']);
-    }
-
-    #[Test]
-    #[Group('crud')]
-    /**
-     * @payload {
-     *   "company_name": "Beta LLC",
-     *   "relation_type": "CUSTOMER",
-     *   "relation_number": "C123",
-     *   "registered_at": "2025-01-01"
-     * }
-     */
-    public function it_fails_through_a_modal_without_required_relation_status(): void
-    {
-        /* Arrange */
-        $payload = [
-            'company_name'    => 'Beta LLC',
-            'relation_type'   => RelationType::CUSTOMER,
-            'relation_number' => 'C123',
-            'registered_at'   => Carbon::parse('2025-01-01')->toDateString(),
-        ];
-
-        /* act & assert */
-        Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction('create')
-            ->fillForm($payload)
-            ->callMountedAction()
-            ->assertHasFormErrors(['relation_status' => 'required']);
-    }
-
-    #[Test]
-    #[Group('crud')]
-    /**
-     * @payload {
-     *   "company_name": "Zeta Ltd.",
-     *   "relation_type": "CUSTOMER",
-     *   "relation_number": "C123"
-     * }
-     */
-    public function it_fails_through_a_modal_without_required_registered_at(): void
-    {
-        /* Arrange */
-        $payload = [
-            'company_name'    => 'Zeta Ltd.',
-            'relation_type'   => RelationType::CUSTOMER,
-            'relation_number' => 'C123',
-        ];
-
-        /* act & assert */
-        Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction('create')
-            ->fillForm($payload)
-            ->callMountedAction()
-            ->assertHasFormErrors(['registered_at' => 'required']);
+        $this->assertTrue(RelationResource::hasPage('create'));
+        $this->assertTrue(RelationResource::hasPage('edit'));
     }
 
     #[Test]
@@ -219,7 +93,7 @@ class CustomersTest extends AbstractCompanyPanelTestCase
      *   "company_name": "Updated Name"
      * }
      */
-    public function it_updates_a_customer_through_a_modal(): void
+    public function it_updates_a_customer_through_the_edit_page(): void
     {
         /* Arrange */
         $original = [
@@ -240,10 +114,9 @@ class CustomersTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction(TestAction::make('edit')->table($customer), $updatedData)
+            ->test(EditRelation::class, ['record' => $customer->getRouteKey()])
             ->fillForm($updatedData)
-            ->callMountedAction()
+            ->call('save')
             ->assertHasNoFormErrors();
 
         /* Assert */
@@ -284,11 +157,8 @@ class CustomersTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction([
-                TestAction::make('edit')->table($customer),
-                TestAction::make('createOption')->schemaComponent('primary_contact_id'),
-            ])
+            ->test(EditRelation::class, ['record' => $customer->getRouteKey()])
+            ->mountAction(TestAction::make('createOption')->schemaComponent('primary_contact_id'))
             ->setActionData(['first_name' => 'Jane', 'last_name' => 'Doe'])
             ->callMountedAction()
             ->assertHasNoFormComponentActionErrors();
@@ -315,11 +185,8 @@ class CustomersTest extends AbstractCompanyPanelTestCase
     {
         /* Act — no client is persisted yet, so there is no relation_id to attach a new Contact to */
         $component = Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction([
-                TestAction::make('create'),
-                TestAction::make('createOption')->schemaComponent('primary_contact_id'),
-            ])
+            ->test(CreateRelation::class)
+            ->mountAction(TestAction::make('createOption')->schemaComponent('primary_contact_id'))
             ->setActionData(['first_name' => 'Jane', 'last_name' => 'Doe'])
             ->callMountedAction();
 
@@ -498,7 +365,9 @@ class CustomersTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListRelations::class, ['tenant' => Str::lower($this->company->search_code)]);
+            ->test(ListRelations::class, ['tenant' => Str::lower($this->company->search_code)])
+            // legacy list defaults to the v1 "active" status tab; show every status
+            ->set('activeTab', 'all');
 
         /* Assert */
         $component->assertSuccessful();
@@ -542,7 +411,7 @@ class CustomersTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_creates_a_customer_with_cc_emails_through_a_modal(): void
+    public function it_creates_a_customer_with_cc_emails_through_the_create_page(): void
     {
         /* Arrange */
         $payload = [
@@ -556,10 +425,9 @@ class CustomersTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction('create')
+            ->test(CreateRelation::class)
             ->fillForm($payload)
-            ->callMountedAction()
+            ->call('create')
             ->assertHasNoFormErrors();
 
         /* Assert */
@@ -579,7 +447,7 @@ class CustomersTest extends AbstractCompanyPanelTestCase
 
     #[Test]
     #[Group('crud')]
-    public function it_fails_through_a_modal_with_an_invalid_cc_email(): void
+    public function it_fails_on_the_create_page_with_an_invalid_cc_email(): void
     {
         /* Arrange */
         $payload = [
@@ -593,10 +461,9 @@ class CustomersTest extends AbstractCompanyPanelTestCase
 
         /* Act & Assert */
         Livewire::actingAs($this->user)
-            ->test(ListRelations::class)
-            ->mountAction('create')
+            ->test(CreateRelation::class)
             ->fillForm($payload)
-            ->callMountedAction()
+            ->call('create')
             ->assertHasFormErrors(['email_cc.0' => 'email']);
     }
     # endregion

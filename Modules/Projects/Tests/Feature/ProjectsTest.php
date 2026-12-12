@@ -11,6 +11,7 @@ use Modules\Projects\Enums\ProjectStatus;
 use Modules\Projects\Filament\Company\Resources\Projects\Pages\CreateProject;
 use Modules\Projects\Filament\Company\Resources\Projects\Pages\EditProject;
 use Modules\Projects\Filament\Company\Resources\Projects\Pages\ListProjects;
+use Modules\Projects\Filament\Company\Resources\Projects\ProjectResource;
 use Modules\Projects\Models\Project;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -72,7 +73,7 @@ class ProjectsTest extends AbstractCompanyPanelTestCase
      *   "description": "Redesigning the corporate website"
      * }
      */
-    public function it_creates_a_project_through_a_modal(): void
+    public function it_creates_a_project_through_the_create_page(): void
     {
         $customer = Relation::factory()->for($this->company)->create(['company_name' => 'Test Client']);
 
@@ -88,13 +89,13 @@ class ProjectsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProjects::class)
-            ->mountAction('create')
+            ->test(CreateProject::class)
             ->fillForm($payload)
-            ->callMountedAction()
+            ->call('create')
             ->assertHasNoFormErrors();
 
         /* Assert */
+        $component->assertRedirect(ProjectResource::getUrl('index'));
         $component->assertSuccessful();
         $this->assertDatabaseHas('projects', array_merge(
             ['company_id' => $this->company->id],
@@ -122,7 +123,7 @@ class ProjectsTest extends AbstractCompanyPanelTestCase
      *   "description": "Redesigning the corporate website"
      * }
      */
-    public function it_fails_to_create_project_through_a_modal_without_required_status(): void
+    public function it_fails_to_create_project_through_the_create_page_without_required_status(): void
     {
         /* Arrange */
         $customer = Relation::factory()->for($this->company)->create(['company_name' => '::client_name::']);
@@ -138,10 +139,9 @@ class ProjectsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProjects::class)
-            ->mountAction('create')
+            ->test(CreateProject::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component
@@ -162,7 +162,7 @@ class ProjectsTest extends AbstractCompanyPanelTestCase
      *   "description": "Redesigning the corporate website"
      * }
      */
-    public function it_fails_to_create_project_through_a_modal_without_required_project_name(): void
+    public function it_fails_to_create_project_through_the_create_page_without_required_project_name(): void
     {
         $customer = Relation::factory()
             ->for($this->company, 'company')
@@ -177,10 +177,9 @@ class ProjectsTest extends AbstractCompanyPanelTestCase
         ];
 
         Livewire::actingAs($this->user)
-            ->test(ListProjects::class)
-            ->mountAction('create')
+            ->test(CreateProject::class)
             ->fillForm($payload)
-            ->callMountedAction()
+            ->call('create')
             ->assertHasFormErrors(['project_name' => 'required']);
 
         $this->assertDatabaseMissing('projects', $payload);
@@ -196,7 +195,7 @@ class ProjectsTest extends AbstractCompanyPanelTestCase
      *   "ends_at": "2025-06-30"
      * }
      */
-    public function it_fails_to_create_project_through_a_modal_without_required_start_at(): void
+    public function it_fails_to_create_project_through_the_create_page_without_required_start_at(): void
     {
         /* Arrange */
         $customer = Relation::factory()->for($this->company)->create(['company_name' => '::client_name::']);
@@ -211,10 +210,9 @@ class ProjectsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProjects::class)
-            ->mountAction('create')
+            ->test(CreateProject::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component

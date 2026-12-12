@@ -2,26 +2,32 @@
 
 namespace Modules\Projects\Filament\Company\Resources\Tasks\Pages;
 
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Projects\Filament\Company\Resources\Tasks\TaskResource;
 use Modules\Projects\Models\Task;
-use Modules\Projects\Services\TaskService;
 
+/**
+ * v1 tasks/index: headerbar with "New" and the pager above the striped task table.
+ */
 class ListTasks extends ListRecords
 {
+    use HasLegacyLayout;
+
     protected static string $resource = TaskResource::class;
 
+    protected string $view = 'projects::filament.company.resources.tasks.pages.list-tasks';
+
+    /**
+     * The v1 headerbar links straight to the create page; no modal create action.
+     *
+     * @return array<\Filament\Actions\Action>
+     */
     protected function getHeaderActions(): array
     {
-        return [
-            CreateAction::make()
-                ->action(function (array $data) {
-                    app(TaskService::class)->createTask($data);
-                })->modalWidth('full'),
-        ];
+        return [];
     }
 
     protected function getTableQuery(): Builder|Relation|null

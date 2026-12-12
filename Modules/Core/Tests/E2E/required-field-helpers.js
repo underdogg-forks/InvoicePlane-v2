@@ -158,7 +158,10 @@ async function openCreateForm(page, resource) {
     return dialog;
   }
 
-  const link = page.getByRole('link', { name: /^New\s/i }).first();
+  // Legacy (v1) layouts: the headerbar "New" button is a plain link to the
+  // resource's create page, labelled just "New" (v1 wording), so the label
+  // may or may not be followed by the resource name.
+  const link = page.getByRole('link', { name: /^New(\s|$)/i }).first();
   if (await link.isVisible({ timeout: 3000 }).catch(() => false)) {
     await link.click();
     await page.waitForLoadState('domcontentloaded');

@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
+@import '../legacy.css';
+
 @source '../../../../Modules/**/resources/views/**/*';
 @source '../../../../Modules/**/*.php';
 @source '../../../../resources/views/filament/tenant/**/*';

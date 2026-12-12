@@ -13,6 +13,7 @@ use Modules\Projects\Enums\TaskStatus;
 use Modules\Projects\Filament\Company\Resources\Tasks\Pages\CreateTask;
 use Modules\Projects\Filament\Company\Resources\Tasks\Pages\EditTask;
 use Modules\Projects\Filament\Company\Resources\Tasks\Pages\ListTasks;
+use Modules\Projects\Filament\Company\Resources\Tasks\TaskResource;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Task;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -86,7 +87,7 @@ class TasksTest extends AbstractCompanyPanelTestCase
      *   "description": "Create a responsive landing page"
      * }
      */
-    public function it_creates_a_task_through_a_modal(): void
+    public function it_creates_a_task_through_the_create_page(): void
     {
         /* Arrange */
         $customer = Customer::factory()->for($this->company)->create(['company_name' => '::customer_name::']);
@@ -114,13 +115,13 @@ class TasksTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListTasks::class)
-            ->mountAction('create')
+            ->test(CreateTask::class)
             ->fillForm($payload)
-            ->callMountedAction()
+            ->call('create')
             ->assertHasNoFormErrors();
 
         /* Assert */
+        $component->assertRedirect(TaskResource::getUrl('index'));
         $component
             ->assertSuccessful()
             ->assertNotSet('isSaving', true);
@@ -149,7 +150,7 @@ class TasksTest extends AbstractCompanyPanelTestCase
      *   "description": "Create a responsive landing page"
      * }
      */
-    public function it_fails_to_create_task_through_a_modal_without_required_task_name(): void
+    public function it_fails_to_create_task_through_the_create_page_without_required_task_name(): void
     {
         /* Arrange */
         $customer = Customer::factory()->for($this->company)->create(['company_name' => '::customer_name::']);
@@ -175,10 +176,9 @@ class TasksTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         Livewire::actingAs($this->user)
-            ->test(ListTasks::class)
-            ->mountAction('create')
+            ->test(CreateTask::class)
             ->fillForm($payload)
-            ->callMountedAction()
+            ->call('create')
             ->assertHasFormErrors(['task_name' => 'required']);
 
         /* Assert */
@@ -200,7 +200,7 @@ class TasksTest extends AbstractCompanyPanelTestCase
      *   "description": "Create a responsive landing page"
      * }
      */
-    public function it_fails_to_create_task_through_a_modal_without_required_project(): void
+    public function it_fails_to_create_task_through_the_create_page_without_required_project(): void
     {
         /* Arrange */
 
@@ -221,10 +221,9 @@ class TasksTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListTasks::class)
-            ->mountAction('create')
+            ->test(CreateTask::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['project_id' => 'required']);
@@ -246,7 +245,7 @@ class TasksTest extends AbstractCompanyPanelTestCase
      *   "description": "Create a responsive landing page"
      * }
      */
-    public function it_fails_to_create_task_through_a_modal_without_required_tax_rate(): void
+    public function it_fails_to_create_task_through_the_create_page_without_required_tax_rate(): void
     {
         /* Arrange */
         $customer = Customer::factory()->for($this->company)->create(['company_name' => '::customer_name::']);
@@ -270,10 +269,9 @@ class TasksTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListTasks::class)
-            ->mountAction('create')
+            ->test(CreateTask::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['tax_rate_id' => 'required']);

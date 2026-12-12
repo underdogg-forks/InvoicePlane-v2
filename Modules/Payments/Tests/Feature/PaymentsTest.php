@@ -79,7 +79,7 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
      * }
      */
     #[Group('failing')]
-    public function it_creates_a_payment_through_a_modal(): void
+    public function it_creates_a_payment_on_the_create_page(): void
     {
         /* Arrange */
         $customer = Relation::factory()->customer()->for($this->company)->create();
@@ -99,10 +99,9 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListPayments::class)
-            ->mountAction('create')
+            ->test(CreatePayment::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /*if (app()->runningUnitTests()) {
             dd($component->errors());
@@ -133,7 +132,7 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
      *   "paid_at": "2024-11-01"
      * }
      */
-    public function it_fails_to_create_payment_through_a_modal_without_required_invoice_id(): void
+    public function it_fails_to_create_payment_on_the_create_page_without_required_invoice_id(): void
     {
         /* Arrange */
         $customer = Relation::factory()->for($this->company)->create();
@@ -151,10 +150,9 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListPayments::class)
-            ->mountAction('create')
+            ->test(CreatePayment::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['invoice_id']);
@@ -174,7 +172,7 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
      *   "paid_at": "2024-11-01"
      * }
      */
-    public function it_fails_to_create_payment_through_a_modal_without_required_payment_method(): void
+    public function it_fails_to_create_payment_on_the_create_page_without_required_payment_method(): void
     {
         /* Arrange */
         $customer = Relation::factory()->for($this->company)->create();
@@ -196,10 +194,9 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListPayments::class)
-            ->mountAction('create')
+            ->test(CreatePayment::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['payment_method']);
@@ -218,7 +215,7 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
      *   "paid_at": "2024-11-01"
      * }
      */
-    public function it_fails_to_create_payment_through_a_modal_without_required_payment_status(): void
+    public function it_fails_to_create_payment_on_the_create_page_without_required_payment_status(): void
     {
         /* Arrange */
         $customer = Relation::factory()->for($this->company)->create();
@@ -238,10 +235,9 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListPayments::class)
-            ->mountAction('create')
+            ->test(CreatePayment::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /*if (app()->runningUnitTests()) {
             dump($payload);
@@ -266,7 +262,7 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
      *   "paid_at": "2024-11-01"
      * }
      */
-    public function it_fails_to_create_payment_through_a_modal_without_required_paid_at(): void
+    public function it_fails_to_create_payment_on_the_create_page_without_required_paid_at(): void
     {
         /* Arrange */
         $customer = Relation::factory()->for($this->company)->create();
@@ -285,10 +281,9 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListPayments::class)
-            ->mountAction('create')
+            ->test(CreatePayment::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /*if (app()->runningUnitTests()) {
             dump($payload);
@@ -311,7 +306,7 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
      *   "paid_at": "2024-11-01"
      * }
      */
-    public function it_fails_to_create_payment_through_a_modal_without_required_amount(): void
+    public function it_fails_to_create_payment_on_the_create_page_without_required_amount(): void
     {
         /* Arrange */
         $customer = Relation::factory()->for($this->company)->create();
@@ -329,10 +324,9 @@ class PaymentsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListPayments::class)
-            ->mountAction('create')
+            ->test(CreatePayment::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /* Assert */
         $component->assertHasFormErrors(['payment_amount']);

@@ -2,19 +2,21 @@
 
 namespace Modules\Quotes\Filament\Company\Resources\Quotes\Schemas;
 
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Alignment;
 use Modules\Clients\Enums\RelationType;
 use Modules\Clients\Services\RelationService;
 use Modules\Core\Enums\NumberingType;
@@ -143,6 +145,15 @@ class QuoteForm
                                             ->preload()
                                             ->native(false),
 
+                                        // v1 "quote_password" (guest URL password). QuoteService::createQuote()
+                                        // persists it; updateQuote() does not, so it is a create-only field
+                                        // (the legacy edit view shows the stored value read-only).
+                                        TextInput::make('quote_password')
+                                            ->label(trans('ip.quote_password'))
+                                            ->maxLength(255)
+                                            ->autocomplete(false)
+                                            ->hiddenOn('edit'),
+
                                         TextInput::make('client_reference')
                                             ->label(trans('ip.client_reference'))
                                             ->maxLength(255),
@@ -158,59 +169,76 @@ class QuoteForm
 
                 Section::make(trans('ip.quote_items'))
                     ->schema([
+                        // Rendered inside the v1 "#item_table" (quotes/partial_itemlist_table.php) by the
+                        // legacy edit view: a table repeater whose inputs carry v1's input-group
+                        // addon captions. State paths and rules are unchanged.
                         Repeater::make('quoteItems')
                             ->relationship('quoteItems')
                             ->label(trans('ip.quote_items'))
+                            ->hiddenLabel()
                             ->reorderable()
+                            ->compact()
                             ->addActionLabel(trans('ip.add_new_row'))
-                            ->schema([
-                                Grid::make(6)
-                                    ->schema([
-                                        Select::make('product_id')
-                                            ->label(trans('ip.product'))
-                                            ->options(Product::query()->pluck('product_name', 'id')->toArray())
-                                            ->searchable()
-                                            ->preload()
-                                            ->required()
-                                            ->placeholder(trans('ip.select_product'))
-                                            ->reactive()
-                                            ->afterStateUpdated(function (callable $set, $state) {
-                                                $product = Product::query()->find($state);
-                                                $set('product_name', $product?->product_name ?? '');
-                                            }),
-
-                                        TextEntry::make('product_name')
-                                            ->disabled(),
-
-                                        TextInput::make('quantity')
-                                            ->label(trans('ip.quantity'))
-                                            ->numeric()
-                                            ->required()
-                                            ->reactive()
-                                            ->afterStateUpdated(fn (callable $set, callable $get) => (new QuoteCalculator())->updateItemTotals($set, $get)),
-
-                                        TextInput::make('price')
-                                            ->label(trans('ip.price'))
-                                            ->numeric()
-                                            ->required()
-                                            ->reactive()
-                                            ->afterStateUpdated(fn (callable $set, callable $get) => (new QuoteCalculator())->updateItemTotals($set, $get)),
-
-                                        TextInput::make('discount')
-                                            ->label(trans('ip.discount'))
-                                            ->numeric()
-                                            ->default(0)
-                                            ->reactive()
-                                            ->afterStateUpdated(fn (callable $set, callable $get) => (new QuoteCalculator())->updateItemTotals($set, $get)),
-
-                                        TextInput::make('subtotal')
-                                            ->label(trans('ip.subtotal'))
-                                            ->dehydrated()
-                                            ->disabled(),
-                                    ])
-                                    ->columns(5),
+                            ->addActionAlignment(Alignment::Start)
+                            ->addAction(fn (Action $action) => $action
+                                ->icon('heroicon-m-plus')
+                                ->color('gray')
+                                ->size('sm'))
+                            ->deleteAction(fn (Action $action) => $action
+                                ->extraAttributes(['class' => 'btn_delete_item']))
+                            ->extraAttributes(['class' => 'ip-quote-item-table'])
+                            ->table([
+                                TableColumn::make(trans('ip.item'))->markAsRequired()->width('34%'),
+                                TableColumn::make(trans('ip.quantity'))->markAsRequired(),
+                                TableColumn::make(trans('ip.price'))->markAsRequired(),
+                                TableColumn::make(trans('ip.item_discount')),
+                                TableColumn::make(trans('ip.subtotal')),
                             ])
-                            ->columns(1)
+                            ->schema([
+                                Select::make('product_id')
+                                    ->label(trans('ip.product'))
+                                    ->prefix(trans('ip.item'))
+                                    ->options(Product::query()->pluck('product_name', 'id')->toArray())
+                                    ->searchable()
+                                    ->preload()
+                                    ->required()
+                                    ->placeholder(trans('ip.select_product'))
+                                    ->reactive()
+                                    ->afterStateUpdated(function (callable $set, $state) {
+                                        $product = Product::query()->find($state);
+                                        $set('product_name', $product?->product_name ?? '');
+                                    }),
+
+                                TextInput::make('quantity')
+                                    ->label(trans('ip.quantity'))
+                                    ->prefix(trans('ip.quantity'))
+                                    ->numeric()
+                                    ->required()
+                                    ->reactive()
+                                    ->afterStateUpdated(fn (callable $set, callable $get) => (new QuoteCalculator())->updateItemTotals($set, $get)),
+
+                                TextInput::make('price')
+                                    ->label(trans('ip.price'))
+                                    ->prefix(trans('ip.price'))
+                                    ->numeric()
+                                    ->required()
+                                    ->reactive()
+                                    ->afterStateUpdated(fn (callable $set, callable $get) => (new QuoteCalculator())->updateItemTotals($set, $get)),
+
+                                TextInput::make('discount')
+                                    ->label(trans('ip.discount'))
+                                    ->prefix(trans('ip.item_discount'))
+                                    ->numeric()
+                                    ->default(0)
+                                    ->reactive()
+                                    ->afterStateUpdated(fn (callable $set, callable $get) => (new QuoteCalculator())->updateItemTotals($set, $get)),
+
+                                TextInput::make('subtotal')
+                                    ->label(trans('ip.subtotal'))
+                                    ->prefix(trans('ip.subtotal'))
+                                    ->dehydrated()
+                                    ->disabled(),
+                            ])
                             ->reactive()
                             ->dehydrated()
                             ->defaultItems(0)
@@ -239,10 +267,14 @@ class QuoteForm
 
                                         TextInput::make('quote_discount_amount')
                                             ->label(trans('ip.discount_amount'))
+                                            ->hiddenLabel()
+                                            ->suffix((string) config('ip.currency_code', 'USD'))
                                             ->nullable(),
 
                                         TextInput::make('quote_discount_percent')
                                             ->label(trans('ip.discount_percent'))
+                                            ->hiddenLabel()
+                                            ->suffix('%')
                                             ->nullable()
                                             ->dehydrated(false),
 
@@ -263,6 +295,7 @@ class QuoteForm
                     ->schema([
                         MarkdownEditor::make('notes')
                             ->label(trans('ip.notes'))
+                            ->hiddenLabel()
                             ->hintAction(InsertNoteTemplateAction::make('notes')),
                     ])
                     ->collapsed()

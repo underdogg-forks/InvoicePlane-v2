@@ -21,7 +21,7 @@ class ProductUnitForm
                             ->columnSpan(1)
                             ->schema([
                                 TextInput::make('unit_name')
-                                    ->label(trans('ip.unit'))
+                                    ->label(trans('ip.unit_name'))
                                     ->required()
                                     // product_units.unit_name is varchar(50)
                                     // — the previous ->maxLength(255) here

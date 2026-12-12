@@ -85,7 +85,7 @@ class ProductsTest extends AbstractCompanyPanelTestCase
      *   "description": "Example description"
      * }
      */
-    public function it_creates_a_product_through_a_modal(): void
+    public function it_creates_a_product_on_the_create_page(): void
     {
         /* Arrange */
         $productCategory = ProductCategory::factory()->create([
@@ -111,10 +111,9 @@ class ProductsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProducts::class)
-            ->mountAction('create')
+            ->test(CreateProduct::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /*if (app()->runningUnitTests()) {
             dd($payload);
@@ -147,7 +146,7 @@ class ProductsTest extends AbstractCompanyPanelTestCase
      *   "description": "Example description"
      * }
      */
-    public function it_fails_to_create_product_through_a_modal_without_required_code(): void
+    public function it_fails_to_create_product_on_the_create_page_without_required_code(): void
     {
         /* Arrange */
         $productCategory = ProductCategory::factory()->create([
@@ -175,10 +174,9 @@ class ProductsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProducts::class)
-            ->mountAction('create')
+            ->test(CreateProduct::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /*if (app()->runningUnitTests()) {
             dump($payload);
@@ -208,7 +206,7 @@ class ProductsTest extends AbstractCompanyPanelTestCase
      *   "description": "Example description"
      * }
      */
-    public function it_fails_to_create_product_through_a_modal_without_required_product_name(): void
+    public function it_fails_to_create_product_on_the_create_page_without_required_product_name(): void
     {
         /* Arrange */
         $productCategory = ProductCategory::factory()->create([
@@ -237,10 +235,9 @@ class ProductsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProducts::class)
-            ->mountAction('create')
+            ->test(CreateProduct::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /*if (app()->runningUnitTests()) {
             dump($payload);
@@ -268,7 +265,7 @@ class ProductsTest extends AbstractCompanyPanelTestCase
      *   "description": "Example description"
      * }
      */
-    public function it_fails_to_create_product_through_a_modal_without_required_price(): void
+    public function it_fails_to_create_product_on_the_create_page_without_required_price(): void
     {
         $productCategory = ProductCategory::factory()->create([
             'category_name' => '::category_name::',
@@ -296,10 +293,9 @@ class ProductsTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProducts::class)
-            ->mountAction('create')
+            ->test(CreateProduct::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         /*if (app()->runningUnitTests()) {
             dump($payload);

@@ -7,6 +7,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Clients\Filament\Company\Resources\Contacts\Pages\CreateContact;
+use Modules\Clients\Filament\Company\Resources\Contacts\Pages\EditContact;
 use Modules\Clients\Filament\Company\Resources\Contacts\Pages\ListContacts;
 use Modules\Clients\Filament\Company\Resources\Contacts\Schemas\ContactForm;
 use Modules\Clients\Filament\Company\Resources\Contacts\Tables\ContactsTable;
@@ -39,7 +41,9 @@ class ContactResource extends BaseResource
     public static function getPages(): array
     {
         return [
-            'index' => ListContacts::route('/'),
+            'index'  => ListContacts::route('/'),
+            'create' => CreateContact::route('/create'),
+            'edit'   => EditContact::route('/{record}/edit'),
         ];
     }
 

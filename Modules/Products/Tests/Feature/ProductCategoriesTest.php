@@ -49,7 +49,7 @@ class ProductCategoriesTest extends AbstractCompanyPanelTestCase
     # region modals
     #[Test]
     #[Group('crud')]
-    public function it_creates_a_product_category_through_a_modal(): void
+    public function it_creates_a_product_category_on_the_create_page(): void
     {
         /* Arrange */
         $payload = [
@@ -58,10 +58,9 @@ class ProductCategoriesTest extends AbstractCompanyPanelTestCase
 
         /* Act */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProductCategories::class)
-            ->mountAction('create')
+            ->test(CreateProductCategory::class)
             ->fillForm($payload)
-            ->callMountedAction()
+            ->call('create')
             ->assertHasNoFormErrors();
 
         /* Assert */
@@ -80,7 +79,7 @@ class ProductCategoriesTest extends AbstractCompanyPanelTestCase
      *   "category_description": "Missing required name"
      * }
      */
-    public function it_fails_to_create_product_category_through_a_modal_without_required_name(): void
+    public function it_fails_to_create_product_category_on_the_create_page_without_required_name(): void
     {
         /* Arrange */
         $payload = [
@@ -89,10 +88,9 @@ class ProductCategoriesTest extends AbstractCompanyPanelTestCase
 
         /* act & assert */
         $component = Livewire::actingAs($this->user)
-            ->test(ListProductCategories::class)
-            ->mountAction('create')
+            ->test(CreateProductCategory::class)
             ->fillForm($payload)
-            ->callMountedAction();
+            ->call('create');
 
         $component
             ->assertHasFormErrors(['category_name']);

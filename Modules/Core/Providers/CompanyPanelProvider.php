@@ -31,6 +31,8 @@ use Modules\Core\Filament\Company\Pages\MyCompanies;
 use Modules\Core\Filament\Company\Resources\CompanyUsers\CompanyUserResource;
 use Modules\Core\Filament\Company\Resources\EmailTemplates\EmailTemplateResource;
 use Modules\Core\Filament\Company\Resources\NoteTemplates\NoteTemplateResource;
+use Modules\Core\Filament\Livewire\LegacyNavbar;
+use Modules\Core\Filament\Livewire\LegacySidebar;
 use Modules\Core\Filament\Pages\Auth\Login;
 use Modules\Core\Http\Middleware\ConfigureTenant;
 use Modules\Core\Http\Middleware\EnsureUserCanAccessCompany;
@@ -61,8 +63,12 @@ class CompanyPanelProvider extends PanelProvider
             ->id('company')
             ->path('')
             ->viteTheme('resources/css/filament/company/nord.css')
+            // Legacy (InvoicePlane v1.7.3) layout: v1 navbar as topbar, v1 icon strip as sidebar.
+            ->topbarLivewireComponent(LegacyNavbar::class)
+            ->sidebarLivewireComponent(LegacySidebar::class)
+            ->darkMode(false)
             ->login(Login::class)
-            ->passwordReset()
+            ->passwordReset(\Modules\Core\Filament\Pages\Auth\PasswordReset\RequestPasswordReset::class, \Modules\Core\Filament\Pages\Auth\PasswordReset\ResetPassword::class)
             ->emailVerification()
             ->emailChangeVerification()
             ->maxContentWidth(Width::Full)
@@ -176,6 +182,7 @@ class CompanyPanelProvider extends PanelProvider
                 TaskResource::class,
                 QuoteResource::class,
                 NoteTemplateResource::class,
+                \Modules\Core\Filament\Company\Resources\Numberings\NumberingResource::class,
                 EmailTemplateResource::class,
                 CompanyUserResource::class,
             ])
@@ -186,6 +193,7 @@ class CompanyPanelProvider extends PanelProvider
                 EditProfile::class,
                 MyCompanies::class,
                 CompanySettings::class,
+                ...\Modules\Core\Filament\Company\Pages\Reports\AbstractReportPage::PAGES,
             ])
             ->widgets([
                 RecentQuotesWidget::class,

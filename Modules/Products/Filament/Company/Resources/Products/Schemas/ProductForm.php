@@ -2,8 +2,8 @@
 
 namespace Modules\Products\Filament\Company\Resources\Products\Schemas;
 
-use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas;
 use Filament\Schemas\Components\Grid;
@@ -77,6 +77,11 @@ class ProductForm
                                                 ->numeric()
                                                 ->required(),
 
+                                            // v1 "purchase_price" (products.cost_price)
+                                            TextInput::make('cost_price')
+                                                ->label(trans('ip.purchase_price'))
+                                                ->numeric(),
+
                                             Select::make('tax_rate_id')
                                                 ->label(trans('ip.tax_rate'))
                                                 ->relationship('taxRate', 'name')
@@ -93,9 +98,10 @@ class ProductForm
                 Section::make(trans('ip.description'))
                     ->collapsed()
                     ->schema([
-                        MarkdownEditor::make('description')
-                            ->label(trans('ip.description'))
-                            ->toolbarButtons(['bold', 'italic']),
+                        // v1 products/form: plain 3-row textarea
+                        Textarea::make('description')
+                            ->label(trans('ip.product_description'))
+                            ->rows(3),
                     ])
                     ->columnSpanFull(),
             ]);

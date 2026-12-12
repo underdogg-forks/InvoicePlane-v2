@@ -20,11 +20,9 @@ class RecentProjectsWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        // ProjectResource only registers an 'index' page — editing happens
-        // via a modal action on that page's table, not a dedicated edit/view
-        // page — so this is the most specific URL a row can link to.
+        // Each row links to the project's page (v1 projects/view).
         return parent::table($table)
-            ->recordUrl(fn (Project $record): string => ProjectResource::getUrl('index'));
+            ->recordUrl(fn (Project $record): string => ProjectResource::getUrl('view', ['record' => $record]));
     }
 
     protected function getTableQuery(): Builder|Relation|null

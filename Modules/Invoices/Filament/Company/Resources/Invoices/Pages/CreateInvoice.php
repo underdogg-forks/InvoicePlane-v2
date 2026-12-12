@@ -4,14 +4,25 @@ namespace Modules\Invoices\Filament\Company\Resources\Invoices\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Core\Filament\Concerns\HasLegacyLayout;
 use Modules\Invoices\Filament\Company\Resources\Invoices\InvoiceResource;
 use Modules\Invoices\Services\InvoiceService;
 
 use function request;
 
+/**
+ * v1 invoices/modal_create_invoice: v1 created the invoice from a small modal (client, date,
+ * password, invoice group) and then landed on the invoice screen to add the items. This page
+ * shows those fields first, followed by the other fields v2 requires on creation, and
+ * redirects to the invoice screen (EditInvoice) afterwards.
+ */
 class CreateInvoice extends CreateRecord
 {
+    use HasLegacyLayout;
+
     protected static string $resource = InvoiceResource::class;
+
+    protected string $view = 'invoices::filament.company.resources.invoices.pages.create-invoice';
 
     public function create(bool $another = false): void
     {

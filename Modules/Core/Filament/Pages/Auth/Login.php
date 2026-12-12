@@ -10,8 +10,17 @@ use Filament\Schemas\Components\Component;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Filament\Responses\LoginResponse;
 
+/**
+ * v1 sessions/login: Filament's login page laid out like the v1 login screen (see the Blade
+ * view). Authentication itself — rate limiting, credential check, is_active gate, session
+ * regeneration — is unchanged.
+ */
 class Login extends BaseLogin
 {
+    protected static string $layout = 'core::legacy.layout.auth';
+
+    protected string $view = 'core::filament.pages.auth.login';
+
     public function authenticate(): ?LoginResponse
     {
         try {
@@ -52,6 +61,8 @@ class Login extends BaseLogin
     protected function getEmailFormComponent(): Component
     {
         return TextInput::make('email')
+            ->label(trans('ip.email'))
+            ->placeholder(trans('ip.email'))
             ->email()
             ->required()
             ->autocomplete()
@@ -62,6 +73,8 @@ class Login extends BaseLogin
     protected function getPasswordFormComponent(): Component
     {
         return TextInput::make('password')
+            ->label(trans('ip.password'))
+            ->placeholder(trans('ip.password'))
             ->password()
             ->revealable(filament()->arePasswordsRevealable())
             ->autocomplete('current-password')

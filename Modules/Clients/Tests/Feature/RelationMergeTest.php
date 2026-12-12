@@ -193,6 +193,8 @@ class RelationMergeTest extends AbstractCompanyPanelTestCase
         /* Act */
         $component = Livewire::actingAs($this->user)
             ->test(ListRelations::class)
+            // legacy list defaults to the v1 "active" status tab; show every status
+            ->set('activeTab', 'all')
             ->selectTableRecords([$primary->id, $duplicate->id])
             ->callAction(
                 TestAction::make('merge')->table()->bulk(),
@@ -215,6 +217,8 @@ class RelationMergeTest extends AbstractCompanyPanelTestCase
         /* Act */
         Livewire::actingAs($this->user)
             ->test(ListRelations::class)
+            // legacy list defaults to the v1 "active" status tab; show every status
+            ->set('activeTab', 'all')
             ->selectTableRecords($relations->pluck('id')->all())
             ->callAction(
                 TestAction::make('merge')->table()->bulk(),

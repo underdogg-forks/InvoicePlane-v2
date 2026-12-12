@@ -30,6 +30,8 @@ use Modules\Core\Filament\Admin\Resources\Numberings\NumberingResource;
 use Modules\Core\Filament\Admin\Resources\TaxRates\TaxRateResource;
 use Modules\Core\Filament\Admin\Resources\Users\UserResource;
 use Modules\Core\Filament\Pages\Auth\EditProfile;
+use Modules\Core\Filament\Livewire\LegacyNavbar;
+use Modules\Core\Filament\Livewire\LegacySidebar;
 use Modules\Core\Filament\Pages\Auth\Login;
 
 class AdminPanelProvider extends PanelProvider
@@ -40,6 +42,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->viteTheme('resources/css/filament/company/nord.css')
+            // Legacy (InvoicePlane v1.7.3) layout: v1 navbar as topbar, v1 icon strip as sidebar.
+            ->topbarLivewireComponent(LegacyNavbar::class)
+            ->sidebarLivewireComponent(LegacySidebar::class)
+            ->darkMode(false)
             ->login(Login::class)
             ->profile(EditProfile::class, isSimple: false)
             ->passwordReset()

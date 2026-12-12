@@ -18,7 +18,8 @@ class ProductCategoriesTable
     {
         return $table
             ->columns([
-                TextColumn::make('category_name')->label(trans('ip.family')),
+                // searchable: the v1 navbar filter box feeds the table search (v1 families had #filter_results).
+                TextColumn::make('category_name')->label(trans('ip.family'))->searchable(),
             ])
             ->filters([])
             ->recordActions([

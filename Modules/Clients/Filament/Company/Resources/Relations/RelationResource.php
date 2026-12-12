@@ -12,6 +12,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Clients\Enums\RelationStatus;
 use Modules\Clients\Enums\RelationType;
+use Modules\Clients\Filament\Company\Resources\Relations\Pages\CreateRelation;
+use Modules\Clients\Filament\Company\Resources\Relations\Pages\EditRelation;
 use Modules\Clients\Filament\Company\Resources\Relations\Pages\ListRelations;
 use Modules\Clients\Filament\Company\Resources\Relations\Pages\ViewRelation;
 use Modules\Clients\Filament\Company\Resources\Relations\RelationManagers\ExpensesRelationManager;
@@ -84,9 +86,35 @@ class RelationResource extends BaseResource
     public static function getPages(): array
     {
         return [
-            'index' => ListRelations::route('/'),
-            'view'  => ViewRelation::route('/{record}'),
+            'index'  => ListRelations::route('/'),
+            'create' => CreateRelation::route('/create'),
+            'view'   => ViewRelation::route('/{record}'),
+            'edit'   => EditRelation::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * v1 "client_invoice_balance": what the client still owes (invoiced minus paid).
+     */
+    public static function legacyBalance(Relation $relation): float
+    {
+        return static::legacyTotalBilled($relation) - static::legacyTotalPaid($relation);
+    }
+
+    /**
+     * v1 "client_invoice_total".
+     */
+    public static function legacyTotalBilled(Relation $relation): float
+    {
+        return (float) $relation->invoices()->sum('invoice_total');
+    }
+
+    /**
+     * v1 "client_invoice_paid".
+     */
+    public static function legacyTotalPaid(Relation $relation): float
+    {
+        return (float) $relation->payments()->sum('payment_amount');
     }
 
     public static function canViewAny(): bool
