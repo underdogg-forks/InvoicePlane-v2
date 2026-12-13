@@ -1,11 +1,11 @@
 import { chromium } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD, E2E_BASE_URL } from './config.js';
+import { E2E_EMAIL, E2E_PASSWORD, E2E_BASE_URL, E2E_CHROMIUM_LAUNCH_OPTIONS } from './config.js';
 import { tenantPath } from './tenant-path.js';
 
 const authFile = 'auth.json';
 
 export default async function globalSetup() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(E2E_CHROMIUM_LAUNCH_OPTIONS);
 
   try {
     const context = await browser.newContext({ baseURL: E2E_BASE_URL });
