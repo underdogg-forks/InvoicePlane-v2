@@ -21,6 +21,7 @@
             <directory>../Modules/Projects/Tests/Unit</directory>
             <directory>../Modules/Projects/Tests/Feature</directory>
             <file>../Modules/Core/Tests/Feature/TaxRatesTest.php</file>
+            <file>../Modules/Core/Tests/Unit/Services/TaxRateServiceTest.php</file>
         </testsuite>
     </testsuites>
     <groups>
