@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'path';
-import { E2E_BASE_URL } from './Modules/Core/Tests/E2E/config.js';
+import { E2E_BASE_URL, E2E_CHROMIUM_LAUNCH_OPTIONS } from './Modules/Core/Tests/E2E/config.js';
 
 export default defineConfig({
   // testDir does not support glob patterns (only testMatch does) — the
@@ -33,7 +33,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], launchOptions: E2E_CHROMIUM_LAUNCH_OPTIONS },
     },
   ],
 
