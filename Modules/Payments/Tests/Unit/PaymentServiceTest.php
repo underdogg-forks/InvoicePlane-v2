@@ -55,7 +55,8 @@ class PaymentServiceTest extends AbstractAdminPanelTestCase
             'payment_status' => PaymentStatus::COMPLETED->value,
             'payment_amount' => 123.4500,
             'paid_at'        => '2026-01-01',
-            'notes'          => 'Wire ref 42',
+            'note'           => 'Wire ref 42',
+            'payment_number' => 'PAY-TEST-1',
         ])->fresh();
 
         /* Assert */
@@ -64,6 +65,7 @@ class PaymentServiceTest extends AbstractAdminPanelTestCase
         $this->assertSame(PaymentStatus::COMPLETED, $payment->payment_status);
         $this->assertEquals(123.45, $payment->payment_amount);
         $this->assertSame('Wire ref 42', $payment->notes);
+        $this->assertSame('PAY-TEST-1', $payment->payment_number);
     }
 
     #[Test]
@@ -86,6 +88,7 @@ class PaymentServiceTest extends AbstractAdminPanelTestCase
         $this->assertSame(PaymentStatus::PENDING, $payment->payment_status);
         $this->assertNull($payment->notes);
         $this->assertNull($payment->merchant_client_id);
+        $this->assertNull($payment->payment_number);
     }
 
     #[Test]
@@ -105,7 +108,7 @@ class PaymentServiceTest extends AbstractAdminPanelTestCase
             'payment_status' => PaymentStatus::REFUNDED->value,
             'payment_amount' => 55.5,
             'paid_at'        => '2026-02-02',
-            'notes'          => 'Corrected',
+            'note'           => 'Corrected',
         ]);
 
         /* Assert */
@@ -181,7 +184,7 @@ class PaymentServiceTest extends AbstractAdminPanelTestCase
         $invoice = $this->invoice(500);
 
         /* Act */
-        $payment = $this->pay($invoice, 100, ['notes' => 'First instalment'])->fresh();
+        $payment = $this->pay($invoice, 100, ['note' => 'First instalment'])->fresh();
 
         /* Assert */
         $this->assertSame($invoice->id, $payment->invoice_id);
