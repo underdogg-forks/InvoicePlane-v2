@@ -1,7 +1,7 @@
 {
     "$schema": "vendor/infection/infection/resources/schema.json",
     "source": {
-        "directories": ["Modules/Payments/Services", "Modules/Expenses/Services", "Modules/Products/Services", "Modules/Projects/Services", "Modules/Core/Services/TaxRateService.php"],
+        "directories": ["Modules/Payments/Services", "Modules/Expenses/Services", "Modules/Products/Services", "Modules/Projects/Services", "Modules/Core/Services"],
         "excludes": ["*/Tests", "*/Database", "*/Filament", "*/Resources"]
     },
     "phpUnit": { "configDir": "infection" },
